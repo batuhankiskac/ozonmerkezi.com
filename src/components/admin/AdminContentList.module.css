@@ -77,6 +77,35 @@
   -webkit-line-clamp: 2;
 }
 
+.badge {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge_pending {
+  background: #fdf0d0;
+  color: #7a5400;
+}
+
+.badge_scheduled {
+  background: var(--color-primary-subtle-bg);
+  color: var(--color-primary);
+}
+
+.badge_rejected {
+  background: #fbe3e0;
+  color: #8c1d18;
+}
+
+.badge_published {
+  background: #dff1e2;
+  color: #1d5c2e;
+}
+
 .actions {
   display: flex;
   flex: 0 0 auto;

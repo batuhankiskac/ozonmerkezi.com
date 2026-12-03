@@ -1,4 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const pageMocks = vi.hoisted(() => ({ getArticle: vi.fn() }));
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/content", () => ({
+  getArticle: pageMocks.getArticle,
+  getArticles: vi.fn(async () => []),
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("@/components/ContentDetail", () => ({ default: () => null }));
 import {
   imageUrl,
   isoDate,
@@ -10,6 +24,10 @@ import {
   toService,
   toVideo,
 } from "@/lib/normalize";
+
+import ArticleDetailPage, {
+  generateMetadata,
+} from "@/app/(site)/makaleler/[id]/page";
 
 const timestamp = (iso: string) => ({ toDate: () => new Date(iso) });
 
@@ -82,6 +100,18 @@ describe("normalizer'lar", () => {
       imageUrl: "/eski.jpg",
       createdAt: null,
       updatedAt: null,
+      // New approval-workflow fields default to null/empty for legacy docs.
+      status: null,
+      publishAt: null,
+      approvedAt: null,
+      reviewNote: null,
+      seoTitle: null,
+      metaDescription: null,
+      slug: null,
+      source: null,
+      revisionOf: null,
+      revisedAs: null,
+      keywords: [],
     });
   });
 
@@ -144,5 +174,76 @@ describe("newestFirst", () => {
       "tarihsiz",
     ]);
     expect(items[0].id).toBe("eski");
+  });
+});
+
+describe("makale detay sayfası (AC6, AC8)", () => {
+  const article = {
+    id: "abc",
+    title: "Gerçek Başlık",
+    summary: "Gerçek özet metni",
+    content: "İçerik",
+    citations: [],
+    imageUrl: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-02T00:00:00.000Z",
+  };
+  const params = Promise.resolve({ id: "abc" });
+
+  beforeEach(() => pageMocks.getArticle.mockReset());
+
+  it("getArticle null dönerse (bekleyen/reddedilen/gelecek) sayfa 404 verir", async () => {
+    pageMocks.getArticle.mockResolvedValue(null);
+
+    await expect(ArticleDetailPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(generateMetadata({ params })).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("seoTitle ve metaDescription doluysa (kırpılarak) metadata'da kullanılır", async () => {
+    pageMocks.getArticle.mockResolvedValue({
+      ...article,
+      seoTitle: "  SEO Başlığı  ",
+      metaDescription: "  Meta açıklaması  ",
+    });
+
+    const json = JSON.stringify(await generateMetadata({ params }));
+
+    expect(json).toContain("SEO Başlığı");
+    expect(json).toContain("Meta açıklaması");
+    expect(json).not.toContain("  SEO");
+  });
+
+  it.each([
+    ["boş", { seoTitle: "   ", metaDescription: "" }],
+    ["null", { seoTitle: null, metaDescription: null }],
+    ["eksik", {}],
+  ])("seoTitle/metaDescription %s ise başlık ve özete düşer", async (_l, extra) => {
+    pageMocks.getArticle.mockResolvedValue({ ...article, ...extra });
+
+    const json = JSON.stringify(await generateMetadata({ params }));
+
+    expect(json).toContain("Gerçek Başlık");
+    expect(json).toContain("Gerçek özet metni");
+  });
+
+  it("OG publishedTime publishAt varsa onu, yoksa createdAt'i kullanır", async () => {
+    pageMocks.getArticle.mockResolvedValue({ ...article, publishAt: "2026-06-10T07:00:00.000Z" });
+    const withPublish = JSON.stringify(await generateMetadata({ params }));
+    expect(withPublish).toContain("2026-06-10T07:00:00.000Z");
+
+    pageMocks.getArticle.mockResolvedValue(article);
+    const legacy = JSON.stringify(await generateMetadata({ params }));
+    expect(legacy).toContain("2026-01-01T00:00:00.000Z");
+    expect(legacy).not.toContain("2026-06-10");
+  });
+
+  it("görünen yayın tarihi publishAt varsa onu, yoksa createdAt'i kullanır (bu sitede JSON-LD yok)", async () => {
+    pageMocks.getArticle.mockResolvedValue({ ...article, publishAt: "2026-06-10T07:00:00.000Z" });
+    const planned = (await ArticleDetailPage({ params })) as { props: { date: unknown } };
+    expect(planned.props.date).toBe("2026-06-10T07:00:00.000Z");
+
+    pageMocks.getArticle.mockResolvedValue(article);
+    const legacy = (await ArticleDetailPage({ params })) as { props: { date: unknown } };
+    expect(legacy.props.date).toBe("2026-01-01T00:00:00.000Z");
   });
 });

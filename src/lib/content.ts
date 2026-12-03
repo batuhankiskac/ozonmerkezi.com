@@ -4,6 +4,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Firestore } from "firebase-admin/firestore";
 import { getAdminDb } from "./firebase-admin";
+import { effectivePublishedAt, isPublic } from "./article-status";
 import {
   newestFirst,
   toArticle,
@@ -107,6 +108,8 @@ const cachedArticles = unstable_cache(
         "image",
         "createdAt",
         "updatedAt",
+        "status",
+        "publishAt",
       ]),
     ),
   ["articles"],
@@ -140,9 +143,17 @@ const cachedArticleById = (id: string) =>
   )();
 
 // React cache(): generateMetadata ve sayfa aynı istekte tek okuma paylaşır.
-export const getArticles = cache(
-  (): Promise<ArticleSummary[]> => orFallback(cachedArticles, []),
-);
+// The cached list is raw (includes pending/scheduled); visibility is evaluated
+// here against the current time so a scheduled article appears after publishAt
+// without any cache invalidation.
+export const getArticles = cache(async (): Promise<ArticleSummary[]> => {
+  const all = await orFallback(cachedArticles, []);
+  const now = new Date();
+  // Order by publication time (publishAt, else createdAt), not generation time.
+  return [...all.filter((article) => isPublic(article, now))].sort((a, b) =>
+    (effectivePublishedAt(b) ?? "").localeCompare(effectivePublishedAt(a) ?? ""),
+  );
+});
 
 export const getServices = cache(
   (): Promise<Service[]> => orFallback(cachedServices, []),
@@ -158,7 +169,10 @@ export const getArticle = cache(
   async (id: string): Promise<Article | null> => {
     const articles = await getArticles();
     if (!articles.some((article) => article.id === id)) return null;
-    return orFallback(() => cachedArticleById(id), null);
+    const article = await orFallback(() => cachedArticleById(id), null);
+    // Re-check the cached full doc so a stale copy never leaks after
+    // unschedule/reject.
+    return article && isPublic(article, new Date()) ? article : null;
   },
 );
 

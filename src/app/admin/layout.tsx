@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { countPending } from "@/lib/content-admin-read";
 import LogoutButton from "./LogoutButton";
 import styles from "./layout.module.css";
 
@@ -15,6 +16,8 @@ export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await requireAdmin();
+  // A failed count must never break the admin shell.
+  const pendingCount = await countPending().catch(() => 0);
 
   return (
     <div className={styles.container}>
@@ -25,6 +28,17 @@ export default async function AdminLayout({
         <nav className={styles.nav} aria-label="Admin menüsü">
           <Link href="/admin/makaleler" className={styles.link}>
             Makaleler
+            {pendingCount > 0 && (
+              <span
+                className={styles.count}
+                aria-label={`${pendingCount} onay bekleyen makale`}
+              >
+                {pendingCount}
+              </span>
+            )}
+          </Link>
+          <Link href="/admin/makaleler/onay" className={styles.link}>
+            Onay bekleyenler
           </Link>
           <Link href="/admin/videolar" className={styles.link}>
             Videolar

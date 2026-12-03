@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   }),
   set: vi.fn(),
   tx: { get: vi.fn(), update: vi.fn(), delete: vi.fn() },
+  requireAdmin: vi.fn(),
+  approveArticle: vi.fn(),
+  rejectArticle: vi.fn(),
+  unscheduleArticle: vi.fn(),
 }));
 
 vi.mock("firebase-admin/firestore", () => ({
@@ -18,6 +22,16 @@ vi.mock("firebase-admin/firestore", () => ({
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("next/cache", () => ({ updateTag: mocks.updateTag }));
 vi.mock("@/lib/firebase-admin", () => ({ getAdminDb: mocks.getAdminDb }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({
+  requireAdmin: mocks.requireAdmin,
+  getAdminSession: vi.fn(),
+}));
+vi.mock("@/lib/article-approval", () => ({
+  approveArticle: mocks.approveArticle,
+  rejectArticle: mocks.rejectArticle,
+  unscheduleArticle: mocks.unscheduleArticle,
+}));
 vi.mock("@/lib/uploads", () => ({
   uploadImage: mocks.uploadImage,
   deleteImage: mocks.deleteImage,
@@ -29,6 +43,12 @@ import {
   videoCollection,
 } from "@/lib/content-collections";
 import { deleteContent, saveContent } from "@/lib/content-admin";
+import {
+  approveArticleAction,
+  rejectArticleAction,
+  unscheduleArticleAction,
+} from "@/app/admin/actions";
+import { FormError } from "@/lib/validation";
 
 const docRef = { id: "doc-1" };
 // doc(id) mevcut belge referansını, doc() ise yeni belge için set() içeren nesneyi döner.
@@ -63,6 +83,10 @@ beforeEach(() => {
   mocks.getAdminDb.mockReturnValue(db);
   mocks.set.mockReset();
   mocks.tx.get.mockResolvedValue({ exists: true, data: () => ({}) });
+  mocks.requireAdmin.mockResolvedValue({ uid: "admin" });
+  mocks.approveArticle.mockResolvedValue({ publishAt: "2026-03-11T07:00:00.000Z" });
+  mocks.rejectArticle.mockResolvedValue(undefined);
+  mocks.unscheduleArticle.mockResolvedValue(undefined);
 });
 
 describe("saveContent (oluşturma)", () => {
@@ -312,5 +336,143 @@ describe("deleteContent", () => {
       error: "Firebase Admin veritabanı yapılandırması eksik.",
     });
     expect(mocks.updateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("saveContent makale düzenleme onay alanlarına dokunmaz (AC13)", () => {
+  const approvalKeys = ["status", "publishAt", "approvedAt", "reviewNote"];
+
+  it("güncelleme payload'ı status/publishAt/approvedAt/reviewNote içermez", async () => {
+    mocks.tx.get.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        status: "pending",
+        publishAt: "2026-03-11T07:00:00.000Z",
+        approvedAt: "2026-03-10T00:00:00.000Z",
+        reviewNote: "not",
+      }),
+    });
+
+    await expect(
+      saveContent(
+        articleCollection,
+        "doc-1",
+        form({
+          ...articleFields,
+          status: "scheduled",
+          publishAt: "2020-01-01T00:00:00.000Z",
+          approvedAt: "2020-01-01T00:00:00.000Z",
+          reviewNote: "enjekte",
+        }),
+      ),
+    ).rejects.toThrow("NEXT_REDIRECT:/admin/makaleler");
+
+    expect(mocks.tx.update).toHaveBeenCalledTimes(1);
+    const payload = mocks.tx.update.mock.calls[0][1] as Record<string, unknown>;
+    for (const key of approvalKeys) expect(Object.keys(payload)).not.toContain(key);
+  });
+
+  it("yeni makale oluşturma da onay alanlarını yazmaz", async () => {
+    await expect(
+      saveContent(articleCollection, null, form({ ...articleFields, status: "scheduled" })),
+    ).rejects.toThrow("NEXT_REDIRECT:/admin/makaleler");
+
+    const payload = mocks.set.mock.calls[0][0] as Record<string, unknown>;
+    for (const key of approvalKeys) expect(Object.keys(payload)).not.toContain(key);
+  });
+});
+
+describe("onay sunucu eylemleri (AC12)", () => {
+  const idForm = (id: string, extra: Record<string, string> = {}) => form({ id, ...extra });
+  const actions = [
+    ["approveArticleAction", approveArticleAction, mocks.approveArticle],
+    ["rejectArticleAction", rejectArticleAction, mocks.rejectArticle],
+    ["unscheduleArticleAction", unscheduleArticleAction, mocks.unscheduleArticle],
+  ] as const;
+
+  describe.each(actions)("%s", (_name, action, lib) => {
+    it("önce requireAdmin çağrılır; yetkisiz ise hiçbir şey yapılmaz", async () => {
+      mocks.requireAdmin.mockRejectedValue(new Error("NEXT_REDIRECT:/login"));
+
+      await Promise.resolve(action({}, idForm("doc-1"))).catch(() => undefined);
+
+      expect(mocks.requireAdmin).toHaveBeenCalled();
+      expect(lib).not.toHaveBeenCalled();
+      expect(mocks.getAdminDb).not.toHaveBeenCalled();
+      expect(mocks.updateTag).not.toHaveBeenCalled();
+    });
+
+    it("requireAdmin, kütüphane fonksiyonundan önce çağrılır", async () => {
+      await action({}, idForm("doc-1"));
+
+      expect(mocks.requireAdmin.mock.invocationCallOrder[0]).toBeLessThan(
+        lib.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("geçersiz kimliği reddeder, kütüphaneyi çağırmaz", async () => {
+      const result = await action({}, idForm("../etc"));
+
+      expect(result.error).toBeTruthy();
+      expect(result.success).toBeUndefined();
+      expect(lib).not.toHaveBeenCalled();
+      expect(mocks.updateTag).not.toHaveBeenCalled();
+    });
+
+    it("kimlik alanı yoksa hata döner", async () => {
+      const result = await action({}, form({}));
+
+      expect(result.error).toBeTruthy();
+      expect(lib).not.toHaveBeenCalled();
+    });
+
+    it("başarıda 'articles' etiketini günceller ve success mesajı döner", async () => {
+      const result = await action({}, idForm("doc-1"));
+
+      expect(lib).toHaveBeenCalledTimes(1);
+      expect(lib.mock.calls[0][0]).toBe("doc-1");
+      expect(mocks.updateTag).toHaveBeenCalledWith("articles");
+      expect(result.error).toBeUndefined();
+      expect(typeof result.success).toBe("string");
+      expect(result.success).not.toBe("");
+    });
+
+    it("FormError mesajını Türkçe hata olarak döner ve etiketi güncellemez", async () => {
+      lib.mockRejectedValue(new FormError("Bu makale artık onay bekleyen durumda değil"));
+
+      const result = await action({}, idForm("doc-1"));
+
+      expect(result).toEqual({ error: "Bu makale artık onay bekleyen durumda değil" });
+      expect(mocks.updateTag).not.toHaveBeenCalled();
+    });
+
+    it("beklenmeyen hatada genel mesaj döner, ayrıntı sızdırmaz", async () => {
+      lib.mockRejectedValue(new Error("firestore secret detail"));
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const result = await action({}, idForm("doc-1"));
+      consoleError.mockRestore();
+
+      expect(result).toEqual({ error: "İşlem tamamlanamadı. Lütfen tekrar deneyin." });
+      expect(mocks.updateTag).not.toHaveBeenCalled();
+    });
+  });
+
+  it("approveArticleAction başarı mesajı onaylandığını belirtir", async () => {
+    const result = await approveArticleAction({}, idForm("doc-1"));
+    expect(result.success).toMatch(/Makale onaylandı/);
+  });
+
+  it("rejectArticleAction 'note' alanını kütüphaneye iletir", async () => {
+    await rejectArticleAction({}, idForm("doc-1", { note: "Kaynakça eksik" }));
+
+    expect(mocks.rejectArticle).toHaveBeenCalledWith("doc-1", expect.stringContaining("Kaynakça eksik"));
+  });
+
+  it("rejectArticleAction not olmadan da çalışır", async () => {
+    const result = await rejectArticleAction({}, idForm("doc-1"));
+
+    expect(result.error).toBeUndefined();
+    expect(mocks.rejectArticle).toHaveBeenCalledWith("doc-1", expect.any(String));
   });
 });

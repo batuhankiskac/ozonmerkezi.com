@@ -1,23 +1,33 @@
 import AdminContentList from "@/components/admin/AdminContentList";
-import { getArticles } from "@/lib/content";
+import ArticleTabs from "@/components/admin/ArticleTabs";
+import { articleBadge } from "@/lib/article-status";
+import { countPending, listAllArticles } from "@/lib/content-admin-read";
 import { deleteArticle } from "../actions";
 
 export default async function ArticlesAdminPage() {
-  const articles = await getArticles();
+  const [articles, pendingCount] = await Promise.all([
+    listAllArticles(),
+    countPending().catch(() => 0),
+  ]);
+  const now = new Date();
   return (
-    <AdminContentList
-      title="Makaleler"
-      addHref="/admin/makaleler/ekle"
-      addLabel="Yeni Makale Ekle"
-      emptyText="Henüz eklenmiş bir makale yok."
-      deleteAction={deleteArticle}
-      items={articles.map((article) => ({
-        id: article.id,
-        title: article.title,
-        description: article.summary,
-        imageUrl: article.imageUrl,
-        editHref: `/admin/makaleler/duzenle/${article.id}`,
-      }))}
-    />
+    <>
+      <ArticleTabs active="all" pendingCount={pendingCount} />
+      <AdminContentList
+        title="Makaleler"
+        addHref="/admin/makaleler/ekle"
+        addLabel="Yeni Makale Ekle"
+        emptyText="Henüz eklenmiş bir makale yok."
+        deleteAction={deleteArticle}
+        items={articles.map((article) => ({
+          id: article.id,
+          title: article.title,
+          description: article.summary,
+          imageUrl: article.imageUrl,
+          editHref: `/admin/makaleler/duzenle/${article.id}`,
+          badge: articleBadge(article, now),
+        }))}
+      />
+    </>
   );
 }

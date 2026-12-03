@@ -1,0 +1,122 @@
+import Image from "next/image";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import ExternalLink from "@/components/ExternalLink";
+import {
+  allowedImageSrc,
+  citationParts,
+  EXTERNAL_LINK,
+} from "@/lib/markdown-media";
+import type { Article } from "@/types/content";
+import styles from "./ArticlePreview.module.css";
+
+// Read-only admin preview of a whole article (no page wrapper, no <main>).
+export function ArticlePreview({ article }: { article: Article }) {
+  const keywords = article.keywords ?? [];
+  const hasSeo = Boolean(
+    article.seoTitle || article.metaDescription || keywords.length,
+  );
+
+  return (
+    <article className={styles.preview}>
+      {article.imageUrl && (
+        <Image
+          src={article.imageUrl}
+          alt=""
+          unoptimized
+          width={800}
+          height={450}
+          className={styles.image}
+          sizes="(max-width: 800px) 100vw, 800px"
+        />
+      )}
+      <h2 className={styles.title}>{article.title}</h2>
+      {article.summary && <p className={styles.summary}>{article.summary}</p>}
+
+      <div className={styles.prose}>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            h1: ({ node, ...props }) => {
+              void node;
+              return <h3 {...props} />;
+            },
+            a: ({ node, href, children, ...props }) => {
+              void node;
+              if (href && EXTERNAL_LINK.test(href)) {
+                return (
+                  <ExternalLink href={href} {...props}>
+                    {children}
+                  </ExternalLink>
+                );
+              }
+              return (
+                <a href={href} {...props}>
+                  {children}
+                </a>
+              );
+            },
+            img: ({ node, src, alt }) => {
+              void node;
+              const safeSrc =
+                typeof src === "string" ? allowedImageSrc(src) : null;
+              if (!safeSrc) return null;
+              return (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={safeSrc} alt={alt ?? ""} loading="lazy" />
+              );
+            },
+          }}
+        >
+          {article.content}
+        </ReactMarkdown>
+      </div>
+
+      {article.citations.length > 0 && (
+        <section className={styles.citations}>
+          <h3>Kaynakça</h3>
+          <ol>
+            {article.citations.map((citation, index) => (
+              <li key={`${citation}-${index}`}>
+                {citationParts(citation).map((part, partIndex) =>
+                  EXTERNAL_LINK.test(part) ? (
+                    <ExternalLink key={`${part}-${partIndex}`} href={part}>
+                      {part}
+                    </ExternalLink>
+                  ) : (
+                    <span key={`${part}-${partIndex}`}>{part}</span>
+                  ),
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {hasSeo && (
+        <dl className={styles.seo}>
+          {article.seoTitle && (
+            <>
+              <dt>SEO başlığı</dt>
+              <dd>{article.seoTitle}</dd>
+            </>
+          )}
+          {article.metaDescription && (
+            <>
+              <dt>Meta açıklama</dt>
+              <dd>{article.metaDescription}</dd>
+            </>
+          )}
+          {keywords.length > 0 && (
+            <>
+              <dt>Anahtar kelimeler</dt>
+              <dd>{keywords.join(", ")}</dd>
+            </>
+          )}
+        </dl>
+      )}
+    </article>
+  );
+}
+
+export default ArticlePreview;

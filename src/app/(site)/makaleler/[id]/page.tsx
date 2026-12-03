@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
+import { effectivePublishedAt } from "@/lib/article-status";
 import { getArticle } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -20,12 +21,12 @@ export async function generateMetadata({
   if (!article) notFound();
 
   return pageMetadata({
-    title: article.title,
-    description: article.summary,
+    title: article.seoTitle?.trim() || article.title,
+    description: article.metaDescription?.trim() || article.summary,
     path: `/makaleler/${id}`,
     image: article.imageUrl,
     type: "article",
-    publishedTime: article.createdAt,
+    publishedTime: effectivePublishedAt(article),
     modifiedTime: article.updatedAt,
   });
 }
@@ -44,7 +45,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       title={article.title}
       imageUrl={article.imageUrl}
       imageAlt={`${article.title} makale kapak görseli`}
-      date={article.createdAt}
+      date={effectivePublishedAt(article)}
       markdown={article.content}
       citations={article.citations}
     />

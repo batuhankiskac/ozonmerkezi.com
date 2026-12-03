@@ -1,0 +1,91 @@
+.actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form {
+  display: contents;
+}
+
+.approve,
+.reject,
+.confirmReject {
+  min-height: 44px;
+  padding: 0.7rem 1.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approve {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.reject {
+  background: var(--color-bg-alt);
+  color: var(--color-danger, #b3261e);
+}
+
+.confirmReject {
+  background: var(--color-danger, #b3261e);
+  color: #fff;
+}
+
+.approve:disabled,
+.reject:disabled,
+.confirmReject:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.rejectForm {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rejectForm label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rejectForm textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.error {
+  color: var(--color-danger, #b3261e);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.success {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .row,
+  .approve,
+  .reject,
+  .confirmReject {
+    width: 100%;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+}

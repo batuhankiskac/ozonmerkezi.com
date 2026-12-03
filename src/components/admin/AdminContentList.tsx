@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { FormState } from "@/app/admin/actions";
+import type { BadgeTone } from "@/lib/article-status";
 import DeleteContentForm from "./DeleteContentForm";
 import styles from "./AdminContentList.module.css";
 
@@ -10,6 +11,7 @@ interface AdminListItem {
   description?: string;
   imageUrl?: string | null;
   editHref?: string;
+  badge?: { label: string; tone: BadgeTone };
 }
 
 interface AdminContentListProps {
@@ -55,6 +57,13 @@ export default function AdminContentList({
                 />
               )}
               <div className={styles.content}>
+                {item.badge && (
+                  <span
+                    className={`${styles.badge} ${styles[`badge_${item.badge.tone}`]}`}
+                  >
+                    {item.badge.label}
+                  </span>
+                )}
                 <h2>{item.title}</h2>
                 {item.description && <p>{item.description}</p>}
               </div>
