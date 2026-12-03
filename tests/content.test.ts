@@ -1,13 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const pageMocks = vi.hoisted(() => ({ getArticle: vi.fn() }));
+const pageMocks = vi.hoisted(() => ({
+  getArticle: vi.fn(),
+  resolveArticleParam: vi.fn(),
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/content", () => ({
   getArticle: pageMocks.getArticle,
   getArticles: vi.fn(async () => []),
+  resolveArticleParam: pageMocks.resolveArticleParam,
+  articlePath: (a: { id: string; slug?: string | null }) =>
+    `/makaleler/${a.slug || a.id}`,
 }));
 vi.mock("next/navigation", () => ({
+  permanentRedirect: (url: string) => {
+    throw new Error(`NEXT_PERMANENT_REDIRECT:${url}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -190,7 +199,47 @@ describe("makale detay sayfası (AC6, AC8)", () => {
   };
   const params = Promise.resolve({ id: "abc" });
 
-  beforeEach(() => pageMocks.getArticle.mockReset());
+  beforeEach(() => {
+    pageMocks.getArticle.mockReset();
+    pageMocks.resolveArticleParam.mockReset();
+    pageMocks.resolveArticleParam.mockImplementation(async (param: string) => ({
+      id: param,
+      slug: param,
+      redirectTo: null,
+    }));
+  });
+
+  it("eski Firestore id adresi slug adresine kalıcı yönlenir", async () => {
+    pageMocks.resolveArticleParam.mockResolvedValue({
+      id: "abc",
+      slug: "gercek-baslik",
+      redirectTo: "/makaleler/gercek-baslik",
+    });
+    pageMocks.getArticle.mockResolvedValue(article);
+
+    await expect(ArticleDetailPage({ params })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT:/makaleler/gercek-baslik",
+    );
+    await expect(generateMetadata({ params })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT:/makaleler/gercek-baslik",
+    );
+  });
+
+  it("sayfa MedicalWebPage + Article + BreadcrumbList şeması ve CTA verir", async () => {
+    pageMocks.getArticle.mockResolvedValue(article);
+    const page = (await ArticleDetailPage({ params })) as {
+      props: { schema: { "@graph": { "@type": string; breadcrumb?: { "@type": string } }[] }; contactCta: boolean };
+    };
+    const graph = page.props.schema["@graph"];
+    expect(graph.map((n) => n["@type"])).toEqual(["MedicalWebPage", "Article"]);
+    expect(graph[0].breadcrumb?.["@type"]).toBe("BreadcrumbList");
+    expect(page.props.contactCta).toBe(true);
+  });
+
+  it("bilinmeyen adres 404 verir", async () => {
+    pageMocks.resolveArticleParam.mockResolvedValue(null);
+    await expect(ArticleDetailPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
+  });
 
   it("getArticle null dönerse (bekleyen/reddedilen/gelecek) sayfa 404 verir", async () => {
     pageMocks.getArticle.mockResolvedValue(null);

@@ -5,6 +5,7 @@ import ExternalLink from "@/components/ExternalLink";
 import {
   allowedImageSrc,
   citationParts,
+  cleanCitation,
   EXTERNAL_LINK,
 } from "@/lib/markdown-media";
 import type { Article } from "@/types/content";
@@ -78,7 +79,7 @@ export function ArticlePreview({ article }: { article: Article }) {
           <ol>
             {article.citations.map((citation, index) => (
               <li key={`${citation}-${index}`}>
-                {citationParts(citation).map((part, partIndex) =>
+                {citationParts(cleanCitation(citation)).map((part, partIndex) =>
                   EXTERNAL_LINK.test(part) ? (
                     <ExternalLink key={`${part}-${partIndex}`} href={part}>
                       {part}

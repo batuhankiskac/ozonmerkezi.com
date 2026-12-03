@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { ContentCollectionConfig } from "./content-collections";
 import { getAdminDb } from "./firebase-admin";
+import { baseSlug, isValidSlug, slugify } from "./slug";
 import { deleteImage, uploadImage, type UploadedImage } from "./uploads";
 import {
   assertDocumentId,
@@ -69,9 +70,22 @@ export async function saveContent(
         replaced = await db.runTransaction(async (transaction) => {
           const snapshot = await transaction.get(reference);
           if (!snapshot.exists) throw new FormError(config.notFound);
-          const previous = currentImage(snapshot.data()!);
+          const data = snapshot.data()!;
+          const previous = currentImage(data);
+          // Freeze the URL the article had before this edit (derived from the
+          // previous title) the first time a slug-less doc is saved.
+          const slugField =
+            config.stableSlug && !isValidSlug(data.slug)
+              ? {
+                  slug: baseSlug({
+                    id: docId,
+                    title: typeof data.title === "string" ? data.title : "",
+                  }),
+                }
+              : {};
           transaction.update(reference, {
             ...fields,
+            ...slugField,
             imageUrl: uploaded?.imageUrl ?? previous.imageUrl,
             imagePath: uploaded?.imagePath ?? previous.imagePath,
             updatedAt: FieldValue.serverTimestamp(),
@@ -79,8 +93,10 @@ export async function saveContent(
           return previous;
         });
       } else {
+        const slug = config.stableSlug ? slugify(String(fields.title ?? "")) : "";
         await collectionRef.doc().set({
           ...fields,
+          ...(slug ? { slug } : {}),
           imageUrl: uploaded?.imageUrl ?? null,
           imagePath: uploaded?.imagePath ?? null,
           createdAt: FieldValue.serverTimestamp(),

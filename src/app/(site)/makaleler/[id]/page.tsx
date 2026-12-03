@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
 import { effectivePublishedAt } from "@/lib/article-status";
-import { getArticle } from "@/lib/content";
+import {
+  articlePath,
+  getArticle,
+  getArticles,
+  resolveArticleParam,
+} from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
+import { relatedArticles } from "@/lib/related";
+import { articleSchema } from "@/lib/schema";
+import { excerpt } from "@/lib/text";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -16,14 +24,17 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  const article = await getArticle(id);
+  const { id: param } = await params;
+  const resolved = await resolveArticleParam(param);
+  if (!resolved) notFound();
+  if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
+  const article = await getArticle(resolved.id);
   if (!article) notFound();
 
   return pageMetadata({
     title: article.seoTitle?.trim() || article.title,
-    description: article.metaDescription?.trim() || article.summary,
-    path: `/makaleler/${id}`,
+    description: article.metaDescription?.trim() || excerpt(article.summary),
+    path: articlePath(resolved),
     image: article.imageUrl,
     type: "article",
     publishedTime: effectivePublishedAt(article),
@@ -34,9 +45,18 @@ export async function generateMetadata({
 // Bu rotayı saran bir loading.tsx/Suspense yoktur; notFound() yanıt akışı
 // başlamadan çalışır ve gerçek 404 durum kodu döner.
 export default async function ArticleDetailPage({ params }: PageProps) {
-  const { id } = await params;
-  const article = await getArticle(id);
+  const { id: param } = await params;
+  const resolved = await resolveArticleParam(param);
+  if (!resolved) notFound();
+  // Old /makaleler/<firestore-id> URLs move permanently to the slug URL.
+  if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
+  const article = await getArticle(resolved.id);
   if (!article) notFound();
+  const path = articlePath(resolved);
+  const related = relatedArticles(article, await getArticles()).map((item) => ({
+    href: articlePath(item),
+    title: item.title,
+  }));
 
   return (
     <ContentDetail
@@ -46,8 +66,20 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       imageUrl={article.imageUrl}
       imageAlt={`${article.title} makale kapak görseli`}
       date={effectivePublishedAt(article)}
+      schema={articleSchema({
+        path,
+        title: article.title,
+        description: article.metaDescription?.trim() || excerpt(article.summary),
+        imageUrl: article.imageUrl,
+        createdAt: article.createdAt,
+        updatedAt: article.updatedAt,
+        publishedAt: effectivePublishedAt(article),
+        citations: article.citations,
+      })}
       markdown={article.content}
       citations={article.citations}
+      related={related}
+      contactCta
     />
   );
 }

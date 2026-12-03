@@ -72,6 +72,13 @@ vi.mock("@/lib/content", () => ({
   getServices: vi.fn(async () => []),
   getVideos: vi.fn(async () => []),
   getService: vi.fn(async () => null),
+  resolveArticleParam: vi.fn(async (param: string) => ({
+    id: param,
+    slug: param,
+    redirectTo: null,
+  })),
+  articlePath: (a: { id: string; slug?: string | null }) =>
+    `/makaleler/${a.slug || a.id}`,
 }));
 
 const root = join(__dirname, "..");

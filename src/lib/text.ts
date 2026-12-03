@@ -1,8 +1,9 @@
 export function stripMarkdown(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, " ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    // Bağlantı adresindeki dengeli parantezler (wiki/Foo_(bar)) de tüketilir.
+    .replace(/!\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
     // Otomatik bağlantılar (<https://...>) adres olarak korunur.
     .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/gi, "$1")
     .replace(/<([^\s<>@]+@[^\s<>]+\.[^\s<>]+)>/g, "$1")

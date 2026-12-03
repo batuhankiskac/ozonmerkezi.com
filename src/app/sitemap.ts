@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? [{ url: `${SITE_URL}/videolar`, changeFrequency: "weekly" as const, priority: 0.7 }]
       : []),
     ...articles.map((article) => ({
-      url: `${SITE_URL}/makaleler/${article.id}`,
+      url: `${SITE_URL}/makaleler/${article.slug || article.id}`,
       lastModified: article.updatedAt ?? article.createdAt ?? undefined,
       changeFrequency: "monthly" as const,
       priority: 0.7,

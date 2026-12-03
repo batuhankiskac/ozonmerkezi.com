@@ -45,6 +45,8 @@ const firebaseStoragePathname = storageBucket
   : "/v0/b/**";
 
 const nextConfig: NextConfig = {
+  // Sunucu teknolojisini "x-powered-by" başlığıyla duyurmaz.
+  poweredByHeader: false,
   // Üst dizindeki lockfile'ın Turbopack kökünü yanlış seçmesini önler.
   turbopack: {
     root: path.resolve(__dirname),
@@ -71,6 +73,16 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "i.ytimg.com" },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "www.ozonmerkezi.com" }],
+        destination: "https://ozonmerkezi.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

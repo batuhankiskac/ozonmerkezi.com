@@ -278,3 +278,48 @@ describe("herkese açık yüzeyler (AC7, AC17)", () => {
     }
   });
 });
+
+describe("makale slug çözümü (SEO)", () => {
+  const slugDocs = (): Record<string, Doc> => ({
+    "articles/legacyId": { ...base, title: "Şeker Hastalığı Belirtileri" },
+    "articles/genId": {
+      ...base,
+      title: "B12 Vitamini Eksikliği Belirtileri, Nedenleri",
+      slug: "b12-vitamini-eksikligi",
+      status: "scheduled",
+      publishAt: ts("2026-05-01T07:00:00.000Z"),
+    },
+    "articles/hiddenId": { ...base, title: "Gizli", slug: "gizli", status: "pending" },
+  });
+
+  it("kayıtlı slug'ı kullanır, yoksa başlıktan türetir", async () => {
+    await load(slugDocs());
+    const list = await content.getArticles();
+    const byId = Object.fromEntries(list.map((a) => [a.id, a.slug]));
+    expect(byId).toEqual({
+      legacyId: "seker-hastaligi-belirtileri",
+      genId: "b12-vitamini-eksikligi",
+    });
+  });
+
+  it("slug ile çözer; eski id adresi slug'a yönlendirilir", async () => {
+    await load(slugDocs());
+    expect(await content.resolveArticleParam("b12-vitamini-eksikligi")).toEqual({
+      id: "genId",
+      slug: "b12-vitamini-eksikligi",
+      redirectTo: null,
+    });
+    expect(await content.resolveArticleParam("legacyId")).toEqual({
+      id: "legacyId",
+      slug: "seker-hastaligi-belirtileri",
+      redirectTo: "/makaleler/seker-hastaligi-belirtileri",
+    });
+  });
+
+  it("yayında olmayan makalenin slug'ı ve id'si çözülmez", async () => {
+    await load(slugDocs());
+    expect(await content.resolveArticleParam("gizli")).toBeNull();
+    expect(await content.resolveArticleParam("hiddenId")).toBeNull();
+    expect(await content.resolveArticleParam("%E0%A4%A")).toBeNull();
+  });
+});

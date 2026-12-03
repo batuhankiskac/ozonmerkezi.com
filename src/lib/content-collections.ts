@@ -17,6 +17,9 @@ export interface ContentCollectionConfig {
   listPath: string;
   // Form alanlarını doğrular ve Firestore verisine çevirir.
   readFields: (formData: FormData) => DocumentData;
+  // Public URL is /<section>/<slug>; saveContent stores a stable slug (see
+  // lib/slug.ts) so editing the title never moves a published URL.
+  stableSlug?: boolean;
 }
 
 const serviceFields = (formData: FormData) => ({
@@ -54,6 +57,7 @@ export const articleCollection: ContentCollectionConfig = {
   notFound: "Makale bulunamadı.",
   listPath: "/admin/makaleler",
   readFields: articleFields,
+  stableSlug: true,
 };
 
 export const videoCollection: ContentCollectionConfig = {

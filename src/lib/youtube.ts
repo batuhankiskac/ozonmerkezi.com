@@ -1,16 +1,23 @@
 export function extractYoutubeId(input: string): string | null {
   try {
-    const url = new URL(input);
+    const trimmed = input.trim();
+    // Şemasız yapıştırılan adresler (youtube.com/watch?v=...) de kabul edilir.
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     const host = url.hostname.toLowerCase();
     // notyoutube.com gibi benzer alan adları reddedilir; m., music. vb. kabul edilir.
-    const isYoutube = host === "youtube.com" || host.endsWith(".youtube.com");
-    const id =
-      host === "youtu.be" || host === "www.youtu.be"
-        ? url.pathname.slice(1).split("/")[0]
-        : isYoutube
-          ? url.searchParams.get("v") ||
-            url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]
-          : null;
+    const isYoutube =
+      host === "youtube.com" ||
+      host.endsWith(".youtube.com") ||
+      host === "youtube-nocookie.com" ||
+      host.endsWith(".youtube-nocookie.com");
+    const isShortHost = host === "youtu.be" || host.endsWith(".youtu.be");
+    const id = isShortHost
+      ? url.pathname.slice(1).split("/")[0]
+      : isYoutube
+        ? url.searchParams.get("v") ||
+          url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]
+        : null;
     return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
   } catch {
     return null;

@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import type { Firestore } from "firebase-admin/firestore";
 import { getAdminDb } from "./firebase-admin";
 import { effectivePublishedAt, isPublic } from "./article-status";
+import { assignSlugs } from "./slug";
 import {
   newestFirst,
   toArticle,
@@ -110,6 +111,9 @@ const cachedArticles = unstable_cache(
         "updatedAt",
         "status",
         "publishAt",
+        // Stored public slug and keywords (related-articles scoring).
+        "slug",
+        "keywords",
       ]),
     ),
   ["articles"],
@@ -149,11 +153,47 @@ const cachedArticleById = (id: string) =>
 export const getArticles = cache(async (): Promise<ArticleSummary[]> => {
   const all = await orFallback(cachedArticles, []);
   const now = new Date();
+  const visible = all.filter((article) => isPublic(article, now));
+  // `slug` is overwritten with the resolved, collision-free public slug so
+  // every link builder can use article.slug directly.
+  const slugs = assignSlugs(visible);
   // Order by publication time (publishAt, else createdAt), not generation time.
-  return [...all.filter((article) => isPublic(article, now))].sort((a, b) =>
-    (effectivePublishedAt(b) ?? "").localeCompare(effectivePublishedAt(a) ?? ""),
-  );
+  return visible
+    .map((article) => ({ ...article, slug: slugs.get(article.id) ?? article.id }))
+    .sort((a, b) =>
+      (effectivePublishedAt(b) ?? "").localeCompare(effectivePublishedAt(a) ?? ""),
+    );
 });
+
+export function articlePath(article: { id: string; slug?: string | null }): string {
+  return `/makaleler/${article.slug || article.id}`;
+}
+
+// Resolves a URL segment to a public article. `redirectTo` is set when the
+// segment is a Firestore id (old URL) so the page can 308 to the slug URL.
+export const resolveArticleParam = cache(
+  async (
+    param: string,
+  ): Promise<{ id: string; slug: string; redirectTo: string | null } | null> => {
+    const segment = safeDecode(param);
+    const articles = await getArticles();
+    const bySlug = articles.find((article) => article.slug === segment);
+    if (bySlug) return { id: bySlug.id, slug: bySlug.slug!, redirectTo: null };
+    const byId = articles.find((article) => article.id === segment);
+    if (byId) {
+      return { id: byId.id, slug: byId.slug!, redirectTo: articlePath(byId) };
+    }
+    return null;
+  },
+);
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
 export const getServices = cache(
   (): Promise<Service[]> => orFallback(cachedServices, []),

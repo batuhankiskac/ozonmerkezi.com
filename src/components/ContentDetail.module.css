@@ -289,3 +289,36 @@
   padding-top: 2rem;
   border-top: 1px solid var(--color-line);
 }
+
+/* Related articles and contact CTA under the article body. */
+.related {
+  margin-top: 3rem;
+}
+
+.relatedList {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.relatedList a,
+.contactCta a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(var(--color-primary-rgb) / 45%);
+  text-underline-offset: 3px;
+}
+
+.relatedList a:hover,
+.contactCta a:hover {
+  color: var(--color-accent-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+.contactCta {
+  margin-top: 2rem;
+  color: var(--color-text-light);
+}
