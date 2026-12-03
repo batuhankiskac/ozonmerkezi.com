@@ -20,7 +20,7 @@
   "dependencies": {
     "firebase": "^12.19.0",
     "firebase-admin": "^14.5.0",
-    "next": "^16.3.8",
+    "next": "^16.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-markdown": "^10.1.0",
@@ -33,13 +33,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.3.8",
+    "eslint-config-next": "^16.4.6",
     "typescript": "^5",
     "vitest": "^4.1.10"
   },
   "overrides": {
     "sharp": "0.35.5",
-    "@fastify/busboy": "3.2.2",
+    "@fastify/busboy": "3.2.7",
     "baseline-browser-mapping": "^2.11.27",
     "postcss": "8.5.28",
     "@firebase/firestore": {
