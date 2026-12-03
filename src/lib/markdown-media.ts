@@ -46,13 +46,23 @@ export function allowedImageSrc(src: string | undefined): string | null {
 // Kaynakça satırları liste içinde (<ol>) gösterilir: baştaki "1." numarası ve
 // markdown vurguları (**Yazar**, *Başlık*) ham metin olarak görünmesin.
 // URL'lere dokunulmaz; boşluklar korunur.
+// Leading "1." / "12)" list markers are removed, but not 4-digit years
+// ("2023. WHO ..."). Emphasis is only stripped outside URLs so query strings
+// such as ?q=_a_ stay intact.
 export function cleanCitation(value: string): string {
-  return value
-    .replace(/^\s*\d+[.)]\s+/, "")
-    .replace(/^\s*[-*+]\s+/, "")
-    .replace(/(?<![\p{L}\p{N}*_\\/])(\*\*|__)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2")
-    .replace(/(?<![\p{L}\p{N}*_\\/])([*_])(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2")
+  const unlisted = value
+    .replace(/^\s*\d{1,3}[.)]\s+/, "")
+    .replace(/^\s*[-*+]\s+/, "");
+  return citationParts(unlisted)
+    .map((part) => (EXTERNAL_LINK.test(part) ? part : stripEmphasis(part)))
+    .join("")
     .trim();
+}
+
+function stripEmphasis(text: string): string {
+  return text
+    .replace(/(?<![\p{L}\p{N}*_\\/])(\*\*|__)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2")
+    .replace(/(?<![\p{L}\p{N}*_\\/])([*_])(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2");
 }
 
 export function citationParts(value: string): string[] {

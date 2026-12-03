@@ -180,3 +180,34 @@ describe("yapılandırılmış veri", () => {
     expect(clinicSchema.hasMap).toMatch(/^https:\/\/www\.google\.com\/maps/);
   });
 });
+
+describe("inceleme düzeltmeleri (BH-4, BH-5)", () => {
+  it("önce yayına giren makale yalın slug'ı korur; sonradan onaylanan eski taslak -2 alır", () => {
+    const before = assignSlugs([
+      { id: "B", title: "Şeker Hastalığı", createdAt: "2026-02-01" },
+    ]);
+    const after = assignSlugs([
+      { id: "B", title: "Şeker Hastalığı", createdAt: "2026-02-01" },
+      {
+        id: "A",
+        title: "Şeker Hastalığı",
+        createdAt: "2026-01-01",
+        publishAt: "2026-06-10T07:00:00.000Z",
+      },
+    ]);
+    expect(before.get("B")).toBe("seker-hastaligi");
+    expect(after.get("B")).toBe("seker-hastaligi");
+    expect(after.get("A")).toBe("seker-hastaligi-2");
+  });
+
+  it("yılla başlayan kaynakçada yılı silmez", () => {
+    expect(cleanCitation("2023. WHO Guidelines")).toBe("2023. WHO Guidelines");
+    expect(cleanCitation("12) **Yazar** Başlık")).toBe("Yazar Başlık");
+  });
+
+  it("URL içindeki _x_ ve *x* kısımlarına dokunmaz", () => {
+    expect(cleanCitation("*Kaynak* https://x.com/?q=_a_&b=*2* erişim")).toBe(
+      "Kaynak https://x.com/?q=_a_&b=*2* erişim",
+    );
+  });
+});

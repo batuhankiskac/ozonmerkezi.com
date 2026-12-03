@@ -9,8 +9,10 @@
 //   is derived from the title. The admin save path persists the derived slug on
 //   the first edit (from the *previous* title) so later title edits never move
 //   an already-public URL.
-// - Collisions are resolved deterministically: the oldest article keeps the
-//   bare slug, later ones get -2, -3, ... in createdAt order.
+// - Collisions are resolved deterministically by public-since order
+//   (publishAt, else createdAt): the article that went public first keeps the
+//   bare slug, later ones get -2, -3, ... An older-created draft that is
+//   approved later therefore never takes over an already-indexed URL.
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 80;
@@ -69,12 +71,13 @@ export function assignSlugs(
     title: string;
     slug?: string | null;
     createdAt: string | null;
+    publishAt?: string | null;
   }[],
 ): Map<string, string> {
+  const since = (a: { createdAt: string | null; publishAt?: string | null }) =>
+    a.publishAt ?? a.createdAt ?? "\uffff";
   const ordered = [...articles].sort(
-    (a, b) =>
-      (a.createdAt ?? "￿").localeCompare(b.createdAt ?? "￿") ||
-      a.id.localeCompare(b.id),
+    (a, b) => since(a).localeCompare(since(b)) || a.id.localeCompare(b.id),
   );
   const used = new Set<string>();
   const result = new Map<string, string>();
