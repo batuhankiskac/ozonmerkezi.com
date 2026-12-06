@@ -103,6 +103,14 @@ export default function PrivacyPage() {
                   Analytics üzerinden iletilir.
                 </li>
                 <li>
+                  <strong>Anonim sayım:</strong> Çerez tercihinizden bağımsız olarak
+                  yalnızca toplam sayılar tutulur: sayfaya gelen ziyaret sayısı, telefon
+                  ve WhatsApp bağlantısı tıklama sayısı ve ziyaretin genel kaynağı
+                  (reklam, arama, doğrudan). Bu sayım için çerez yerleştirilmez; IP
+                  adresi, cihaz bilgisi veya sizi tanımlayan herhangi bir veri
+                  kaydedilmez ve üçüncü taraflarla paylaşılmaz.
+                </li>
+                <li>
                   <strong>Analiz ve reklam çerezleri:</strong> Google Tag Manager,
                   Google Analytics ve Google Ads tarafından yalnız açık rızanızla
                   yerleştirilen çerezler ve benzeri tanımlayıcılar.

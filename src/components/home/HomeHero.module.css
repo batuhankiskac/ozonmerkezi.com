@@ -60,6 +60,20 @@
   --btn-px: 1.75rem;
 }
 
+.textCta {
+  composes: link from "../../styles/button.module.css";
+  align-self: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+}
+
+.ctaNote {
+  margin-top: 1rem;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--color-text-light);
+}
+
 /* Görsel genişliği 448px ile sınırlı; 4/5 oranda yükseklik en çok 560px olur. */
 .media {
   position: relative;
@@ -135,6 +149,41 @@
   color: var(--color-text-light);
   font-size: var(--step--1);
   line-height: 1.4;
+}
+
+/* Mobil: metin ve arama düğmeleri önce gelir, görsel altta kalır. */
+@media (max-width: 899px) {
+  .hero {
+    padding-block: 1.25rem 2.5rem;
+  }
+
+  .grid {
+    gap: 1.75rem;
+  }
+
+  .title {
+    margin-top: 1rem;
+  }
+
+  .subtitle {
+    margin-top: 1rem;
+  }
+
+  .actions {
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .primary,
+  .secondary {
+    --btn-py: 0.85rem;
+    --btn-px: 1.25rem;
+    flex: 1 1 100%;
+  }
+
+  .frame {
+    max-height: 48svh;
+  }
 }
 
 @media (min-width: 900px) {

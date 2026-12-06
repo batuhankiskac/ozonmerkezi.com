@@ -100,3 +100,42 @@
 .secondary {
   composes: button ghost from "../styles/button.module.css";
 }
+
+/* Küçük ekran: bant kompakt kalır, sayfa içeriğini ve düğmeleri örtmez.
+   Tercih paneli (modal, .dialog) olduğu gibi kalır. */
+@media (max-width: 640px) {
+  .banner:not(.dialog) {
+    left: 0.5rem;
+    width: calc(100vw - 1rem);
+    bottom: calc(0.5rem + var(--mobile-bar-h, 0px));
+    max-height: 40dvh;
+    padding: 0.75rem;
+  }
+
+  .banner:not(.dialog) p {
+    margin-bottom: 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .banner:not(.dialog) .header {
+    margin-bottom: 0.25rem;
+  }
+
+  .banner:not(.dialog) .title {
+    font-size: 1rem;
+  }
+
+  .banner:not(.dialog) .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .banner:not(.dialog) .primary,
+  .banner:not(.dialog) .secondary {
+    --btn-px: 0.5rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+}

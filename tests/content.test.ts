@@ -233,7 +233,6 @@ describe("makale detay sayfası (AC6, AC8)", () => {
     const graph = page.props.schema["@graph"];
     expect(graph.map((n) => n["@type"])).toEqual(["MedicalWebPage", "Article"]);
     expect(graph[0].breadcrumb?.["@type"]).toBe("BreadcrumbList");
-    expect(page.props.contactCta).toBe(true);
   });
 
   it("bilinmeyen adres 404 verir", async () => {

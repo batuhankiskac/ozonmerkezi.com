@@ -2,33 +2,32 @@
   display: none;
 }
 
-/* composes @media içinde kullanılamaz; düğme stilleri burada tanımlanır. */
-.iconButton {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-pill);
-  color: var(--color-primary);
-  background: var(--color-surface);
-  transition: background-color var(--dur-base) var(--ease-out);
+/* Eşit genişlikli iki düğme: birincil "Hemen Ara", ikincil "WhatsApp". */
+.call,
+.whatsapp {
+  flex: 1 1 0;
+  min-width: 0;
+  --btn-py: 0.75rem;
+  --btn-px: 1rem;
+  gap: 0.5rem;
 }
 
-.iconButton svg {
-  width: 20px;
-  height: 20px;
-}
-
-.iconButton:active {
-  background: var(--color-primary-subtle-bg);
-}
-
-.cta {
+.call {
   composes: button primary from "../styles/button.module.css";
-  flex: 1;
   box-shadow: var(--shadow-button);
+}
+
+.whatsapp {
+  composes: button ghost from "../styles/button.module.css";
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.call svg,
+.whatsapp svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 
 @media (max-width: 1024px) {
@@ -50,12 +49,5 @@
     border-top: 1px solid var(--color-line);
     background: rgb(var(--color-bg-rgb) / 88%);
     backdrop-filter: saturate(1.4) blur(14px);
-    animation: bar-in 700ms var(--ease-out) 600ms both;
-  }
-}
-
-@keyframes bar-in {
-  from {
-    transform: translateY(100%);
   }
 }

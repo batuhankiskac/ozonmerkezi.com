@@ -17,10 +17,32 @@ describe("contactMethod", () => {
     expect(contactMethod("https://example.com")).toBeNull();
     expect(contactMethod("/iletisim")).toBeNull();
     expect(contactMethod("mailto:info@example.com")).toBeNull();
-    expect(contactMethod("http://wa.me/905551112233")).toBeNull();
   });
 
   it("href yoksa null döner", () => {
     expect(contactMethod(null)).toBeNull();
+  });
+});
+
+describe("contactMethod (sağlamlaştırma)", () => {
+  it("tel: büyük/küçük harf duyarsızdır", () => {
+    expect(contactMethod("TEL:+905551112233")).toBe("phone");
+  });
+
+  it("whatsapp alan adlarını http ve https ile tanır", () => {
+    for (const url of [
+      "http://wa.me/90555",
+      "https://web.whatsapp.com/send?phone=1",
+      "https://chat.whatsapp.com/abc",
+      "HTTP://API.WHATSAPP.COM/send",
+      "whatsapp://send?phone=90555",
+    ]) {
+      expect(contactMethod(url)).toBe("whatsapp");
+    }
+  });
+
+  it("benzer alan adlarını reddeder", () => {
+    expect(contactMethod("https://wa.me.evil.com/x")).toBeNull();
+    expect(contactMethod("https://notwa.me/x")).toBeNull();
   });
 });

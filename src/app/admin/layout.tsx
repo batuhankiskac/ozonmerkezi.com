@@ -43,6 +43,9 @@ export default async function AdminLayout({
           <Link href="/admin/videolar" className={styles.link}>
             Videolar
           </Link>
+          <Link href="/admin/olcum" className={styles.link}>
+            Ölçüm
+          </Link>
         </nav>
         <div className={styles.userSection}>
           <div className={styles.user}>{user.email}</div>

@@ -1,0 +1,153 @@
+import { readContactSummary } from "@/lib/contact-stats-server";
+import {
+  contactRate,
+  type ContactSource,
+  type ContactSummary,
+  type CountRow,
+} from "@/lib/contact-stats";
+import listStyles from "@/components/admin/AdminContentList.module.css";
+import styles from "./olcum.module.css";
+
+export const dynamic = "force-dynamic";
+
+const SOURCE_LABELS: Array<[ContactSource, string]> = [
+  ["ads", "Reklam"],
+  ["organic", "Organik arama"],
+  ["direct", "Doğrudan"],
+  ["other", "Diğer"],
+];
+
+const rate = (row: CountRow) => `%${contactRate(row).toFixed(1)}`;
+
+function CountCells({ row }: { row: CountRow }) {
+  return (
+    <>
+      <td>{row.landing}</td>
+      <td>{row.phone}</td>
+      <td>{row.whatsapp}</td>
+      <td>{rate(row)}</td>
+    </>
+  );
+}
+
+const HEAD = (
+  <>
+    <th>Ziyaret</th>
+    <th>Telefon tıklaması</th>
+    <th>WhatsApp tıklaması</th>
+    <th>İletişim oranı %</th>
+  </>
+);
+
+export default async function MeasurementPage() {
+  let summary: ContactSummary | null = null;
+  try {
+    summary = await readContactSummary(30);
+  } catch {
+    summary = null;
+  }
+
+  return (
+    <section className={listStyles.container}>
+      <div className={listStyles.header}>
+        <h1 className={listStyles.title}>Ölçüm</h1>
+      </div>
+      <p className={styles.note}>
+        Son 30 güne ait bu sayılar, çerez onayından bağımsız olarak her ziyaretçi
+        için sayılan anonim toplamlardır; kişisel veri içermez.
+      </p>
+
+      {!summary ? (
+        <p className={listStyles.empty}>Ölçüm verileri okunamadı.</p>
+      ) : (
+        <>
+          <h2 className={styles.heading}>Kaynağa göre toplam</h2>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Kaynak</th>
+                {HEAD}
+              </tr>
+            </thead>
+            <tbody>
+              {SOURCE_LABELS.map(([key, label]) => (
+                <tr key={key}>
+                  <td>{label}</td>
+                  <CountCells row={summary.sources[key]} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h2 className={styles.heading}>Reklam kampanyaları</h2>
+          {summary.campaigns.length === 0 ? (
+            <p className={listStyles.empty}>Kampanya verisi yok.</p>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Kampanya kimliği</th>
+                  {HEAD}
+                </tr>
+              </thead>
+              <tbody>
+                {summary.campaigns.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.id}</td>
+                    <CountCells row={c} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          <h2 className={styles.heading}>En çok iletişim kurulan sayfalar</h2>
+          {summary.pages.length === 0 ? (
+            <p className={listStyles.empty}>Henüz iletişim tıklaması yok.</p>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Sayfa</th>
+                  <th>Telefon tıklaması</th>
+                  <th>WhatsApp tıklaması</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.pages.map((p) => (
+                  <tr key={p.path}>
+                    <td>{p.path}</td>
+                    <td>{p.phone}</td>
+                    <td>{p.whatsapp}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          <h2 className={styles.heading}>Günlük</h2>
+          {summary.days.length === 0 ? (
+            <p className={listStyles.empty}>Henüz veri yok.</p>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  {HEAD}
+                </tr>
+              </thead>
+              <tbody>
+                {summary.days.map((d) => (
+                  <tr key={d.date}>
+                    <td>{d.date}</td>
+                    <CountCells row={d} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

@@ -40,8 +40,15 @@ export function loadGtm() {
 // Telefon ve WhatsApp bağlantıları (makale içindekiler dahil) GTM'de
 // dönüşüm etiketi tetiklemek için tek bir olayla bildirilir.
 export function contactMethod(href: string | null): "phone" | "whatsapp" | null {
-  const value = href ?? "";
-  if (value.startsWith("tel:")) return "phone";
-  if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(value)) return "whatsapp";
+  const value = (href ?? "").trim();
+  if (/^tel:/i.test(value)) return "phone";
+  if (/^whatsapp:\/\//i.test(value)) return "whatsapp";
+  if (
+    /^https?:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|chat\.whatsapp\.com)(?=[/?#:]|$)/i.test(
+      value,
+    )
+  ) {
+    return "whatsapp";
+  }
   return null;
 }

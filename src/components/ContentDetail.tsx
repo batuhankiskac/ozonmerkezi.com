@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ArrowIcon from "@/components/ArrowIcon";
 import { formatDate } from "@/lib/format";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/markdown-media";
 import { jsonLd } from "@/lib/schema";
 import buttonStyles from "@/styles/button.module.css";
+import ContactActions from "./ContactActions";
 import ExternalLink from "./ExternalLink";
 import styles from "./ContentDetail.module.css";
 
@@ -33,9 +34,13 @@ interface ContentDetailProps {
   schema?: object;
   // Contextual internal links shown under the article (related articles).
   related?: { href: string; title: string }[];
-  // Shows an appointment/contact call to action linking to /iletisim.
-  contactCta?: boolean;
 }
+
+// react-markdown'ın varsayılan temizliği korunur; ek olarak tel: ve whatsapp:
+// bağlantılarına izin verilir (varsayılan olarak ayıklanırlar).
+const CONTACT_PROTOCOL = /^(tel|whatsapp):/i;
+const urlTransform = (url: string) =>
+  CONTACT_PROTOCOL.test(url) ? url : defaultUrlTransform(url);
 
 export default function ContentDetail({
   backHref,
@@ -48,7 +53,6 @@ export default function ContentDetail({
   citations,
   schema,
   related = [],
-  contactCta = false,
 }: ContentDetailProps) {
   const sources = (citations ?? []).filter((item) => item.trim() !== "");
 
@@ -108,6 +112,7 @@ export default function ContentDetail({
           <div className={styles.content}>
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
+              urlTransform={urlTransform}
               components={{
                 // Sayfa başlığı zaten h1 olduğundan içerikteki h1'ler h2'ye indirilir.
                 h1: ({ node, ...props }) => {
@@ -207,13 +212,13 @@ export default function ContentDetail({
             </nav>
           )}
 
-          {contactCta && (
-            <p className={styles.contactCta}>
-              Bu konudaki sorularınız için{" "}
-              <Link href="/iletisim">iletişim sayfasından</Link> randevu
-              alabilirsiniz.
-            </p>
-          )}
+          <section className={styles.contactBlock} aria-labelledby="contact-block">
+            <h2 id="contact-block" className={styles.citationsTitle}>
+              Randevu ve bilgi için
+            </h2>
+            <p>Randevu ile hasta kabul edilir.</p>
+            <ContactActions />
+          </section>
 
           <footer className={styles.end}>
             <Link href={backHref} className={buttonStyles.link}>
