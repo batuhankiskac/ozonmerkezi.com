@@ -333,3 +333,21 @@
 .contactBlock p {
   color: var(--color-text-light);
 }
+
+.serviceBox {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-left: 3px solid var(--color-accent, currentColor);
+  background: var(--color-surface, rgba(0, 0, 0, 0.03));
+}
+
+.serviceBox .citationsTitle {
+  margin: 0;
+}
+
+.serviceBox a {
+  font-weight: 600;
+  text-decoration: underline;
+}
