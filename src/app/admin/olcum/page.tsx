@@ -5,16 +5,43 @@ import {
   type ContactSummary,
   type CountRow,
 } from "@/lib/contact-stats";
+import { campaignLabel } from "@/lib/ads-campaigns";
 import listStyles from "@/components/admin/AdminContentList.module.css";
 import styles from "./olcum.module.css";
 
 export const dynamic = "force-dynamic";
 
-const SOURCE_LABELS: Array<[ContactSource, string]> = [
-  ["ads", "Reklam"],
-  ["organic", "Organik arama"],
-  ["direct", "Doğrudan"],
-  ["other", "Diğer"],
+const SOURCE_LABELS: Array<[ContactSource, string, string]> = [
+  [
+    "ads",
+    "Reklam",
+    "Google'da arama yaptı, üstte \"Sponsorlu\" yazan reklamımıza tıklayıp geldi. Bu ziyaretlerin parasını ödüyoruz.",
+  ],
+  [
+    "organic",
+    "Organik arama",
+    "Google, Bing veya Yandex'te arama yaptı, reklam olmayan normal sonuçlarda siteyi bulup tıkladı. Ücretsiz; makaleler ve SEO bu sayıyı büyütür.",
+  ],
+  [
+    "social",
+    "Sosyal medya",
+    "Instagram, YouTube, Facebook, LinkedIn gibi bir sosyal ağdaki bağlantıya tıklayıp geldi.",
+  ],
+  [
+    "sister",
+    "Kardeş siteler",
+    "Hekimin diğer sitelerinden (profdrmuharremkiskac.com, siboklinik.com, doktorhacamat.com, ozonmerkezi.com) bir bağlantıya tıklayıp geldi.",
+  ],
+  [
+    "direct",
+    "Doğrudan",
+    "Nereden geldiği bilinmiyor: adresi kendisi yazdı, yer iminden açtı ya da WhatsApp/SMS mesajındaki, Google Haritalar uygulamasındaki veya bir QR koddaki bağlantıyla geldi.",
+  ],
+  [
+    "other",
+    "Diğer",
+    "Yukarıdakilerin dışında başka bir web sitesindeki bağlantıdan geldi (ör. bir rehber veya haber sitesi).",
+  ],
 ];
 
 const rate = (row: CountRow) => `%${contactRate(row).toFixed(1)}`;
@@ -70,14 +97,28 @@ export default async function MeasurementPage() {
               </tr>
             </thead>
             <tbody>
-              {SOURCE_LABELS.map(([key, label]) => (
+              {SOURCE_LABELS.map(([key, label, help]) => (
                 <tr key={key}>
-                  <td>{label}</td>
+                  <td title={help}>{label}</td>
                   <CountCells row={summary.sources[key]} />
                 </tr>
               ))}
             </tbody>
           </table>
+          <dl className={styles.legend}>
+            {SOURCE_LABELS.map(([key, label, help]) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>{help}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.note}>
+            Kaynak, ziyaretçinin siteye ilk girdiği sayfada belirlenir ve o ziyaret
+            boyunca aynı kalır. &quot;Sosyal medya&quot; ve &quot;Kardeş siteler&quot;
+            10 Aralık 2026&apos;da ayrıldı; o tarihten önceki bu ziyaretler
+            &quot;Diğer&quot; içinde sayıldı.
+          </p>
 
           <h2 className={styles.heading}>Reklam kampanyaları</h2>
           {summary.campaigns.length === 0 ? (
@@ -86,14 +127,14 @@ export default async function MeasurementPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Kampanya kimliği</th>
+                  <th>Kampanya (kimlik ve ad)</th>
                   {HEAD}
                 </tr>
               </thead>
               <tbody>
                 {summary.campaigns.map((c) => (
                   <tr key={c.id}>
-                    <td>{c.id}</td>
+                    <td>{campaignLabel(c.id)}</td>
                     <CountCells row={c} />
                   </tr>
                 ))}

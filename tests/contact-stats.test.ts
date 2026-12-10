@@ -26,7 +26,25 @@ describe("classifySource", () => {
       source: "organic",
     });
     expect(classifySource("", "")).toEqual({ source: "direct" });
-    expect(classifySource("", "https://facebook.com/")).toEqual({ source: "other" });
+    expect(classifySource("", "https://example.org/x")).toEqual({ source: "other" });
+  });
+  it("sosyal medya, kardeş site ve sitenin kendisi", () => {
+    expect(classifySource("", "https://l.instagram.com/")).toEqual({ source: "social" });
+    expect(classifySource("", "https://m.facebook.com/")).toEqual({ source: "social" });
+    expect(classifySource("", "https://www.youtube.com/")).toEqual({ source: "social" });
+    expect(classifySource("", "https://t.co/abc")).toEqual({ source: "social" });
+    expect(classifySource("", "https://www.siboklinik.com/x", "ozonmerkezi.com")).toEqual({
+      source: "sister",
+    });
+    expect(classifySource("", "https://ozonmerkezi.com/", "www.ozonmerkezi.com")).toEqual({
+      source: "direct",
+    });
+    // Reklam parametresi referrer'dan önce gelir.
+    expect(
+      classifySource("?gad_campaignid=5", "https://siboklinik.com/", "ozonmerkezi.com"),
+    ).toEqual({ source: "ads", campaign: "5" });
+    // Benzer ama farklı alan adları sosyal sayılmaz.
+    expect(classifySource("", "https://notinstagram.com.evil.io/")).toEqual({ source: "other" });
   });
 });
 

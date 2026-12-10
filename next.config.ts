@@ -76,6 +76,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Search Console 404: eski site/dil adresleri ilgili sayfaya taşınır.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/", permanent: true },
+      { source: "/es", destination: "/", permanent: true },
+      { source: "/es/:path*", destination: "/", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host" as const, value: "www.ozonmerkezi.com" }],

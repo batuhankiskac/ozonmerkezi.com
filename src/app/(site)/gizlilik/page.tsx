@@ -106,7 +106,7 @@ export default function PrivacyPage() {
                   <strong>Anonim sayım:</strong> Çerez tercihinizden bağımsız olarak
                   yalnızca toplam sayılar tutulur: sayfaya gelen ziyaret sayısı, telefon
                   ve WhatsApp bağlantısı tıklama sayısı ve ziyaretin genel kaynağı
-                  (reklam, arama, doğrudan). Bu sayım için çerez yerleştirilmez; IP
+                  (reklam, arama, sosyal medya, bağlantı veren site veya doğrudan). Bu sayım için çerez yerleştirilmez; IP
                   adresi, cihaz bilgisi veya sizi tanımlayan herhangi bir veri
                   kaydedilmez ve üçüncü taraflarla paylaşılmaz.
                 </li>

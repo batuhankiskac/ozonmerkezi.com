@@ -2,7 +2,14 @@
 // Kişisel veri veya ziyaretçi başına değer içermez; yalnız toplam sayılar tutulur.
 
 export const CONTACT_EVENTS = ["landing", "phone", "whatsapp"] as const;
-export const CONTACT_SOURCES = ["ads", "organic", "direct", "other"] as const;
+export const CONTACT_SOURCES = [
+  "ads",
+  "organic",
+  "social",
+  "sister",
+  "direct",
+  "other",
+] as const;
 
 export type ContactEventName = (typeof CONTACT_EVENTS)[number];
 export type ContactSource = (typeof CONTACT_SOURCES)[number];
@@ -18,7 +25,18 @@ export const MAX_BODY_BYTES = 1024;
 const MAX_PATH_LENGTH = 200;
 const BOT_PATTERN = /bot|crawl|spider|headless|lighthouse/i;
 const ADS_PARAMS = ["gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"];
-const SEARCH_HOST = /(^|\.)(google|bing|yandex|duckduckgo)\./i;
+const SEARCH_HOST = /(^|\.)(google|bing|yandex|duckduckgo|yahoo|ecosia)\./i;
+const SOCIAL_HOST =
+  /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|youtube\.com|youtu\.be|t\.co|twitter\.com|x\.com|linkedin\.com|lnkd\.in|tiktok\.com|pinterest\.com|whatsapp\.com|wa\.me|telegram\.org|t\.me)$/i;
+// Aynı hekime ait dört site; biri diğerinden gelen ziyaretçi "kardeş site" sayılır.
+export const SISTER_HOSTS = [
+  "profdrmuharremkiskac.com",
+  "siboklinik.com",
+  "doktorhacamat.com",
+  "ozonmerkezi.com",
+] as const;
+
+const bareHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
 
 export function isBotUserAgent(userAgent: string | null | undefined): boolean {
   return BOT_PATTERN.test(userAgent ?? "");
@@ -26,9 +44,11 @@ export function isBotUserAgent(userAgent: string | null | undefined): boolean {
 
 // Landing URL'sinden trafik kaynağını sınıflandırır. gclid/gbraid/wbraid
 // değerleri asla okunmaz; yalnız kampanya kimliği (rakam) döner.
+// currentHost verilirse sitenin kendi sayfasından gelen referrer doğrudan sayılır.
 export function classifySource(
   search: string,
   referrer: string,
+  currentHost = "",
 ): { source: ContactSource; campaign?: string } {
   const params = new URLSearchParams(search);
   if (ADS_PARAMS.some((key) => params.has(key))) {
@@ -39,8 +59,11 @@ export function classifySource(
   }
   if (!referrer) return { source: "direct" };
   try {
-    const host = new URL(referrer).hostname;
+    const host = bareHost(new URL(referrer).hostname);
+    if (currentHost && host === bareHost(currentHost)) return { source: "direct" };
+    if ((SISTER_HOSTS as readonly string[]).includes(host)) return { source: "sister" };
     if (SEARCH_HOST.test(host)) return { source: "organic" };
+    if (SOCIAL_HOST.test(host)) return { source: "social" };
   } catch {
     // Geçersiz referrer other sayılır.
   }

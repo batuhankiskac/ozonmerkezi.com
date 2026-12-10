@@ -48,7 +48,11 @@ function getSource(): SourceInfo {
       // Bozuk kayıt yeniden sınıflandırılır.
     }
   }
-  const info = classifySource(window.location.search, document.referrer);
+  const info = classifySource(
+    window.location.search,
+    document.referrer,
+    window.location.hostname,
+  );
   memorySource = info;
   writeStore(SRC_KEY, JSON.stringify(info));
   return info;
