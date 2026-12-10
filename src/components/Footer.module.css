@@ -213,3 +213,18 @@
     gap: 2rem 3rem;
   }
 }
+
+.sisterLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.sisterTopic {
+  font-size: 0.82em;
+  opacity: 0.7;
+}
+
+.subTitle {
+  margin-top: 1.5rem;
+}
