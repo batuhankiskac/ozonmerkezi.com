@@ -12,6 +12,7 @@ import {
   EXTERNAL_LINK,
   sitePath,
 } from "@/lib/markdown-media";
+import { sisterLinks } from "@/lib/sister-links";
 import { jsonLd } from "@/lib/schema";
 import buttonStyles from "@/styles/button.module.css";
 import ContactActions from "./ContactActions";
@@ -36,6 +37,8 @@ interface ContentDetailProps {
   related?: { href: string; title: string }[];
   // Makalenin konusuna ait hizmet sayfası (data/service-links.ts).
   service?: { href: string; title: string } | null;
+  // Makale gövdesinde kardeş sitelerin konusu geçtiği yerde o siteye bağlanır.
+  linkSisters?: boolean;
 }
 
 // react-markdown'ın varsayılan temizliği korunur; ek olarak tel: ve whatsapp:
@@ -56,6 +59,7 @@ export default function ContentDetail({
   schema,
   related = [],
   service = null,
+  linkSisters = false,
 }: ContentDetailProps) {
   const sources = (citations ?? []).filter((item) => item.trim() !== "");
 
@@ -115,6 +119,7 @@ export default function ContentDetail({
           <div className={styles.content}>
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
+              rehypePlugins={linkSisters ? [sisterLinks()] : []}
               urlTransform={urlTransform}
               components={{
                 // Sayfa başlığı zaten h1 olduğundan içerikteki h1'ler h2'ye indirilir.
@@ -125,6 +130,14 @@ export default function ContentDetail({
                 // react-markdown'ın verdiği `node` DOM'a aktarılmaz.
                 a: ({ node, href, children, ...props }) => {
                   void node;
+                  // Kardeş site bağlantısı: aynı sahip, normal rel, aynı sekme.
+                  if ("data-sister-link" in props) {
+                    return (
+                      <a href={href} {...props}>
+                        {children}
+                      </a>
+                    );
+                  }
                   const internal = href ? sitePath(href) : null;
                   if (internal) {
                     return (
