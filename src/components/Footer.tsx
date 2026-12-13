@@ -7,6 +7,7 @@ import { OTHER_SITES } from "@/data/sister-sites";
 import buttonStyles from "@/styles/button.module.css";
 import site from "@/data/site.json";
 import { privacyLink } from "@/data/navigation";
+import { SERVICES, servicePath } from "@/data/services";
 import styles from "./Footer.module.css";
 
 const EXTERNAL_LINK = /^https?:\/\//i;
@@ -75,6 +76,18 @@ export default function Footer() {
                 <li>
                   <ConsentPreferencesButton />
                 </li>
+              </ul>
+            </nav>
+            <h2 className={`${styles.title} ${styles.subTitle}`}>Hizmetler</h2>
+            <nav aria-label="Hizmetler">
+              <ul className={styles.list}>
+                {SERVICES.map((service) => (
+                  <li key={service.slug}>
+                    <Link href={servicePath(service.slug)} prefetch={false}>
+                      {service.shortTitle}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </nav>
           </div>

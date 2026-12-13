@@ -3,10 +3,53 @@
 type Topic = { title: string; keywords?: string[] };
 export type ServiceLink = { href: string; title: string };
 
+// Sıra önemlidir: özel konular (diyabetik ayak, ağrı) genel konulardan
+// (diyabet, majör) önce gelir.
 const RULES: (ServiceLink & { pattern: RegExp })[] = [
-
+  {
+    href: "/hizmetler/diyabetik-ayakta-ozon",
+    title: "Diyabetik ayakta ozon uygulaması",
+    pattern: /\bdiyabetik ayak|\bayak yara/,
+  },
+  {
+    href: "/hizmetler/koroner-arter-hastaliginda-ozon",
+    title: "Koroner arter hastalığında ozon uygulaması",
+    pattern: /\bkoroner|\bkalp\b|\bkalp damar|\bkardiyovaskuler/,
+  },
+  {
+    href: "/hizmetler/diyabette-ozon",
+    title: "Diyabette ozon uygulaması",
+    pattern: /\bdiyabet|\binsulin direnc|\bseker hastal/,
+  },
+  {
+    href: "/hizmetler/rektal-ozon",
+    title: "Rektal ozon uygulaması",
+    pattern: /\brektal\b|\binsuflasyon/,
+  },
+  {
+    href: "/hizmetler/ozonlu-serum-fizyolojik",
+    title: "Serum fizyolojik ile ozon uygulaması",
+    pattern: /\bsalin\b|\bserum fizyolojik|\bozonlu serum/,
+  },
+  {
+    href: "/hizmetler/agri-tedavisinde-ozon",
+    title: "Ağrı tedavisinde ozon",
+    pattern:
+      /\bbel\b|\bboyun\b|\bfitik|\bdiz\b|\beklem|\bagri|\bkirecle|\bosteoartrit|\btendinopati|\bepikondilit|\bdirsek|\bspor yaralanma|\bomuz\b/,
+  },
+  {
+    href: "/hizmetler/major-ozon-tedavisi",
+    title: "Majör ozon tedavisi",
+    pattern: /\bmajor\b|\botohemoterapi|\bperiferik arter|\bkronik yorgunluk|\botoimmun/,
+  },
+  {
+    href: "/hizmetler/lokal-ozon-uygulamalari",
+    title: "Lokal ozon uygulamaları",
+    pattern:
+      /\bozon torba|\bozonlu yag|\btorba|\blokal\b|\btopikal|\bcilt\b|\byara|\btirnak|\bmantar|\bvajinal/,
+  },
 ];
-const FALLBACK: ServiceLink = { href: "/#yontemler", title: "Ozon tedavisi uygulama yöntemleri" };
+const FALLBACK: ServiceLink = { href: "/hizmetler", title: "Ozon uygulama yöntemleri" };
 
 // ASCII-folded lowercase text so "SIBO", "SİBO" and slugs all match.
 function fold(topic: Topic): string {

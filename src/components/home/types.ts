@@ -33,6 +33,8 @@ export type HomeCardsSection = {
   title: string;
   subtitle?: string;
   items: HomeItem[];
+  // Kart ızgarasının altındaki bağlantı (ör. tüm hizmetler sayfası).
+  link?: { href: string; label: string };
 };
 
 export type HomeStepsSection = {

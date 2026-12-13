@@ -1,0 +1,34 @@
+/* Hizmetler listesi: iskelet src/styles/page.module.css'ten, kartlar ana
+   sayfadaki yöntem kartlarıyla (HomeBenefits.module.css) aynı görünümdedir. */
+.page {
+  composes: page from "../../../styles/page.module.css";
+  --page-max: 1200px;
+}
+
+.header {
+  composes: header from "../../../styles/page.module.css";
+}
+
+.eyebrow {
+  composes: eyebrow from "../../../styles/page.module.css";
+}
+
+.title {
+  composes: title from "../../../styles/page.module.css";
+}
+
+.lead {
+  composes: lead from "../../../styles/page.module.css";
+}
+
+.body {
+  composes: body from "../../../styles/page.module.css";
+}
+
+.note {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  max-width: 60ch;
+  color: var(--color-text-light);
+  font-size: var(--step--1);
+  line-height: 1.65;
+}

@@ -133,6 +133,139 @@ export function articleSchema({
   };
 }
 
+type ServiceSchemaOptions = {
+  path: string;
+  title: string;
+  description: string;
+  therapyName: string;
+  alternateNames?: string[];
+  faq: { question: string; answer: string }[];
+  citations: string[];
+  lastReviewed: string;
+};
+
+function breadcrumbList(crumbs: { name: string; path: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: `${SITE_URL}${crumb.path}`,
+    })),
+  };
+}
+
+// Hizmet sayfası: MedicalWebPage (konusu MedicalTherapy), BreadcrumbList ve
+// görünen SSS ile birebir aynı FAQPage düğümleri. Uygulayan kurum klinik
+// düğümü, gözden geçiren hekimdir.
+export function serviceSchema({
+  path,
+  title,
+  description,
+  therapyName,
+  alternateNames = [],
+  faq,
+  citations,
+  lastReviewed,
+}: ServiceSchemaOptions) {
+  const url = `${SITE_URL}${path}`;
+  const therapyId = `${url}#therapy`;
+  const breadcrumbId = `${url}#breadcrumb`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MedicalWebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "tr-TR",
+        about: { "@id": therapyId },
+        mainEntity: { "@id": therapyId },
+        breadcrumb: { "@id": breadcrumbId },
+        publisher: { "@id": CLINIC_ID },
+        reviewedBy: {
+          "@type": "Person",
+          name: bioData.name,
+          honorificPrefix: "Prof. Dr.",
+          jobTitle: siteData.brand.doctorTitle,
+          sameAs: [PHYSICIAN_PROFILE],
+        },
+        lastReviewed,
+        ...(citations.length > 0 ? { citation: citations } : {}),
+      },
+      {
+        "@type": "MedicalTherapy",
+        "@id": therapyId,
+        name: therapyName,
+        ...(alternateNames.length > 0 ? { alternateName: alternateNames } : {}),
+        description,
+        url,
+        provider: { "@id": CLINIC_ID },
+      },
+      { "@id": breadcrumbId, ...breadcrumbList([
+        { name: "Ana Sayfa", path: "" },
+        { name: "Hizmetler", path: "/hizmetler" },
+        { name: title, path },
+      ]) },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+  };
+}
+
+// Hizmetler liste sayfası: CollectionPage, gezinme yolu ve hizmet listesi.
+export function servicesIndexSchema({
+  path,
+  title,
+  description,
+  items,
+}: {
+  path: string;
+  title: string;
+  description: string;
+  items: { name: string; path: string }[];
+}) {
+  const url = `${SITE_URL}${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "tr-TR",
+        publisher: { "@id": CLINIC_ID },
+        breadcrumb: breadcrumbList([
+          { name: "Ana Sayfa", path: "" },
+          { name: "Hizmetler", path },
+        ]),
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: items.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            url: `${SITE_URL}${item.path}`,
+          })),
+        },
+      },
+    ],
+  };
+}
+
 // JSON-LD betiğine gömülecek metin; içerikten gelen "<" betiği kapatamasın.
 export function jsonLd(data: object): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

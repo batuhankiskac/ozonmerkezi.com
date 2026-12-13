@@ -55,6 +55,10 @@
       "label": "Yöntemler"
     },
     {
+      "href": "/hizmetler",
+      "label": "Hizmetler"
+    },
+    {
       "href": "/makaleler",
       "label": "Makaleler"
     },
@@ -126,29 +130,45 @@
         "items": [
           {
             "title": "Majör Otohemoterapi",
-            "text": "Damardan alınan kan, steril bir sistemde oksijen-ozon karışımıyla buluşturulup yeniden damar yoluyla verilir."
+            "text": "Damardan alınan kan, steril bir sistemde oksijen-ozon karışımıyla buluşturulup yeniden damar yoluyla verilir.",
+            "href": "/hizmetler/major-ozon-tedavisi",
+            "linkLabel": "Detayları Okuyun"
           },
           {
             "title": "Minör Otohemoterapi",
-            "text": "Az miktarda kan ozonla karıştırılarak kas içine uygulanır."
+            "text": "Az miktarda kan ozonla karıştırılarak kas içine uygulanır.",
+            "href": "/hizmetler",
+            "linkLabel": "Tüm yöntemler"
           },
           {
             "title": "Rektal İnsüflasyon",
-            "text": "Belirlenen dozdaki karışım, ince bir kateterle rektal yoldan verilir."
+            "text": "Belirlenen dozdaki karışım, ince bir kateterle rektal yoldan verilir.",
+            "href": "/hizmetler/rektal-ozon",
+            "linkLabel": "Detayları Okuyun"
           },
           {
             "title": "Eklem İçi ve Lokal Enjeksiyon",
-            "text": "Eklem içine ya da ağrılı kas ve yumuşak doku bölgelerine düşük doz enjeksiyon yapılır."
+            "text": "Eklem içine ya da ağrılı kas ve yumuşak doku bölgelerine düşük doz enjeksiyon yapılır.",
+            "href": "/hizmetler/agri-tedavisinde-ozon",
+            "linkLabel": "Detayları Okuyun"
           },
           {
             "title": "Ozon Torbası",
-            "text": "Kol, bacak veya ayak, ozon gazı içeren özel bir torba içinde belirli süre tutulur."
+            "text": "Kol, bacak veya ayak, ozon gazı içeren özel bir torba içinde belirli süre tutulur.",
+            "href": "/hizmetler/lokal-ozon-uygulamalari",
+            "linkLabel": "Detayları Okuyun"
           },
           {
             "title": "Ozonlu Yağ",
-            "text": "Ozonlanmış bitkisel yağlar, cilt ve yara bakımında topikal olarak kullanılır."
+            "text": "Ozonlanmış bitkisel yağlar, cilt ve yara bakımında topikal olarak kullanılır.",
+            "href": "/hizmetler/lokal-ozon-uygulamalari",
+            "linkLabel": "Detayları Okuyun"
           }
-        ]
+        ],
+        "link": {
+          "href": "/hizmetler",
+          "label": "Tüm uygulama yöntemleri"
+        }
       },
       {
         "id": "kullanim-alanlari",
@@ -291,6 +311,10 @@
       {
         "label": "Ozon Tedavisi",
         "href": "/#nedir"
+      },
+      {
+        "label": "Hizmetler",
+        "href": "/hizmetler"
       },
       {
         "label": "Makaleler",

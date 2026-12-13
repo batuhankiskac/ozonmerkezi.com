@@ -75,6 +75,14 @@ export default function HomeBenefits({
             </li>
           ))}
         </ul>
+        {section.link ? (
+          <p className={styles.more}>
+            <Link href={section.link.href} className={buttonStyles.link}>
+              {section.link.label}
+              <ArrowIcon className={buttonStyles.icon} />
+            </Link>
+          </p>
+        ) : null}
       </div>
     </section>
   );

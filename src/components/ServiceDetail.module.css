@@ -1,0 +1,28 @@
+/* Hizmet detayı: makale detayının (ContentDetail.module.css) okuma düzenini
+   kullanır; burada yalnız kapaksız üst bant, giriş paragrafı ve SSS eklenir. */
+
+/* Kapak görseli olmadığından üst bant masaüstünde de tek sütundur. */
+.single.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.body > section:first-child > h2 {
+  margin-top: 0;
+}
+
+.lead {
+  composes: lead from "../styles/layout.module.css";
+}
+
+.faqItem + .faqItem {
+  margin-top: 1.75rem;
+}
+
+/* SSS soruları içerikteki h3 ölçüsünü kullanır; üst boşluk daraltılır. */
+.faqItem h3 {
+  margin-top: 0;
+}
+
+.faqItem p {
+  margin-bottom: 0;
+}
