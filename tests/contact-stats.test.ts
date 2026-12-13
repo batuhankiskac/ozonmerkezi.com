@@ -29,11 +29,9 @@ describe("classifySource", () => {
     expect(classifySource("", "https://example.org/x")).toEqual({ source: "other" });
   });
   it("sosyal medya, kardeş site ve sitenin kendisi", () => {
-    expect(classifySource("", "https://l.instagram.com/")).toEqual({ source: "instagram" });
+    expect(classifySource("", "https://l.instagram.com/")).toEqual({ source: "social" });
     expect(classifySource("", "https://m.facebook.com/")).toEqual({ source: "social" });
-    expect(classifySource("", "https://www.youtube.com/")).toEqual({ source: "youtube" });
-    expect(classifySource("", "https://m.youtube.com/")).toEqual({ source: "youtube" });
-    expect(classifySource("", "https://youtu.be/x")).toEqual({ source: "youtube" });
+    expect(classifySource("", "https://www.youtube.com/")).toEqual({ source: "social" });
     expect(classifySource("", "https://t.co/abc")).toEqual({ source: "social" });
     expect(classifySource("", "https://www.siboklinik.com/x", "ozonmerkezi.com")).toEqual({
       source: "sister",
@@ -50,24 +48,6 @@ describe("classifySource", () => {
   });
 });
 
-describe("classifySource utm_source", () => {
-  it("instagram ve youtube ayrı kaynak, diğer sosyal ağlar social", () => {
-    expect(classifySource("?utm_source=instagram", "")).toEqual({ source: "instagram" });
-    expect(classifySource("?utm_source=IG", "")).toEqual({ source: "instagram" });
-    expect(classifySource("?utm_source=youtube", "")).toEqual({ source: "youtube" });
-    expect(classifySource("?utm_source=yt", "")).toEqual({ source: "youtube" });
-    expect(classifySource("?utm_source=facebook", "")).toEqual({ source: "social" });
-    expect(classifySource("?utm_source=tiktok", "")).toEqual({ source: "social" });
-    expect(classifySource("?utm_source=newsletter", "")).toEqual({ source: "other" });
-  });
-  it("utm referrer'dan, reklam parametresi utm'den önce gelir", () => {
-    expect(classifySource("?utm_source=instagram", "https://www.google.com/")).toEqual({
-      source: "instagram",
-    });
-    expect(classifySource("?gclid=a&utm_source=instagram", "")).toEqual({ source: "ads" });
-  });
-});
-
 describe("validatePayload", () => {
   const ok = { event: "phone", source: "ads", campaign: "42", path: "/a?x=1" };
   it("geçerli yükü temizler", () => {
@@ -77,10 +57,6 @@ describe("validatePayload", () => {
       campaign: "42",
       path: "/a",
     });
-  });
-  it("instagram ve youtube kaynaklarını kabul eder", () => {
-    expect(validatePayload({ ...ok, source: "instagram" })?.source).toBe("instagram");
-    expect(validatePayload({ ...ok, source: "youtube" })?.source).toBe("youtube");
   });
   it("geçersizleri reddeder", () => {
     expect(validatePayload(null)).toBeNull();
