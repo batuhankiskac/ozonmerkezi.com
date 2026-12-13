@@ -3,8 +3,8 @@
 type Topic = { title: string; keywords?: string[] };
 export type ServiceLink = { href: string; title: string };
 
-// Sıra önemlidir: özel konular (diyabetik ayak, ağrı) genel konulardan
-// (diyabet, majör) önce gelir.
+// Sıra önemlidir: özel konular (diyabetik ayak, hastalık sayfaları, ağrı)
+// genel konulardan (diyabet, majör) önce gelir.
 const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/diyabetik-ayakta-ozon",
@@ -15,6 +15,36 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
     href: "/hizmetler/koroner-arter-hastaliginda-ozon",
     title: "Koroner arter hastalığında ozon uygulaması",
     pattern: /\bkoroner|\bkalp\b|\bkalp damar|\bkardiyovaskuler/,
+  },
+  {
+    href: "/hizmetler/periferik-arter-hastaliginda-ozon",
+    title: "Periferik arter hastalığında ozon uygulaması",
+    pattern: /\bperiferik arter|\bperiferik damar|\bdamar tikanik|\bkladikasyon|\btopallama/,
+  },
+  {
+    href: "/hizmetler/fibromiyaljide-ozon",
+    title: "Fibromiyaljide ozon uygulaması",
+    pattern: /\bfibromiyalji|\bfibromyalji/,
+  },
+  {
+    href: "/hizmetler/miyofasiyal-agri-sendromunda-ozon",
+    title: "Miyofasiyal ağrı sendromunda ozon",
+    pattern: /\bmiyofasiyal|\bmyofasiyal|\btetik nokta/,
+  },
+  {
+    href: "/hizmetler/karpal-tunel-sendromunda-ozon",
+    title: "Karpal tünel sendromunda ozon",
+    pattern: /\bkarpal tunel/,
+  },
+  {
+    href: "/hizmetler/plantar-fasiitte-ozon",
+    title: "Plantar fasiitte ozon",
+    pattern: /\bplantar fasi|\btopuk dikeni|\btopuk agri/,
+  },
+  {
+    href: "/hizmetler/omuz-agrisinda-ozon",
+    title: "Omuz ağrısında ozon",
+    pattern: /\bomuz\b|\bdonuk omuz|\bdonmus omuz|\brotator manset|\badeziv kapsulit/,
   },
   {
     href: "/hizmetler/diyabette-ozon",

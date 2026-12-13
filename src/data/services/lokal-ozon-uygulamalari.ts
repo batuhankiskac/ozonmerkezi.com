@@ -88,5 +88,5 @@ export const lokalOzon: ServicePage = {
     },
   ],
   references: ["32189671", "31267858", "36527235", "34541314", "39085932"],
-  related: ["agri-tedavisinde-ozon", "diyabetik-ayakta-ozon"],
+  related: ["agri-tedavisinde-ozon", "diyabetik-ayakta-ozon", "plantar-fasiitte-ozon"],
 };

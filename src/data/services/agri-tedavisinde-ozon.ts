@@ -93,5 +93,5 @@ export const agriOzon: ServicePage = {
     },
   ],
   references: ["20188591", "22430658", "19478653", "38905033", "38541068", "41496305"],
-  related: ["lokal-ozon-uygulamalari", "major-ozon-tedavisi"],
+  related: ["lokal-ozon-uygulamalari", "major-ozon-tedavisi", "omuz-agrisinda-ozon"],
 };

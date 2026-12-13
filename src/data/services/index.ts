@@ -1,10 +1,16 @@
 import { agriOzon } from "./agri-tedavisinde-ozon";
 import { diyabetOzon } from "./diyabette-ozon";
 import { diyabetikAyakOzon } from "./diyabetik-ayakta-ozon";
+import { fibromiyaljiOzon } from "./fibromiyaljide-ozon";
+import { karpalTunelOzon } from "./karpal-tunel-sendromunda-ozon";
 import { koronerOzon } from "./koroner-arter-hastaliginda-ozon";
 import { lokalOzon } from "./lokal-ozon-uygulamalari";
 import { majorOzon } from "./major-ozon-tedavisi";
+import { miyofasiyalOzon } from "./miyofasiyal-agri-sendromunda-ozon";
+import { omuzOzon } from "./omuz-agrisinda-ozon";
 import { ozonluSerum } from "./ozonlu-serum-fizyolojik";
+import { periferikArterOzon } from "./periferik-arter-hastaliginda-ozon";
+import { plantarFasiitOzon } from "./plantar-fasiitte-ozon";
 import { REFERENCES } from "./references";
 import { rektalOzon } from "./rektal-ozon";
 import type { PubMedReference, ServicePage } from "./types";
@@ -19,9 +25,15 @@ export const SERVICES: ServicePage[] = [
   rektalOzon,
   lokalOzon,
   agriOzon,
+  omuzOzon,
+  karpalTunelOzon,
+  plantarFasiitOzon,
+  miyofasiyalOzon,
+  fibromiyaljiOzon,
   diyabetikAyakOzon,
   diyabetOzon,
   koronerOzon,
+  periferikArterOzon,
 ];
 
 export const SERVICES_INDEX = {
@@ -29,7 +41,7 @@ export const SERVICES_INDEX = {
   title: "Ozon Uygulama Yöntemleri ve Hizmetler",
   seoTitle: "Ozon Tedavisi Hizmetleri",
   description:
-    "Majör ozon, ozonlu serum, rektal ve lokal uygulamalar ile ağrı, diyabet, diyabetik ayak ve koroner arter hastalığında tamamlayıcı ozon uygulamaları.",
+    "Majör ozon, ozonlu serum, rektal ve lokal uygulamalar ile ağrı, fibromiyalji, diyabet ve damar hastalıklarında tamamlayıcı ozon uygulamaları.",
   lead:
     "Medikal ozon; sistemik ve lokal olmak üzere farklı yöntemlerle uygulanır. Aşağıdaki sayfalarda her yöntemin ne olduğu, nasıl uygulandığı ve literatürdeki çalışmalar özetlenmektedir. Hangi yöntemin uygun olduğu muayene ve tahliller sonrasında hekim tarafından belirlenir.",
 };

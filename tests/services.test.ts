@@ -26,9 +26,15 @@ const EXPECTED_SLUGS = [
   "rektal-ozon",
   "lokal-ozon-uygulamalari",
   "agri-tedavisinde-ozon",
+  "omuz-agrisinda-ozon",
+  "karpal-tunel-sendromunda-ozon",
+  "plantar-fasiitte-ozon",
+  "miyofasiyal-agri-sendromunda-ozon",
+  "fibromiyaljide-ozon",
   "diyabetik-ayakta-ozon",
   "diyabette-ozon",
   "koroner-arter-hastaliginda-ozon",
+  "periferik-arter-hastaliginda-ozon",
 ];
 
 // Reklam dili ve sahibin istemediği ayrıntılar. "tek" yalnız tam kelime olarak
@@ -55,7 +61,7 @@ function fullTitle(title: string, description: string, path: string): string {
 }
 
 describe("hizmet sayfaları: adresler", () => {
-  it("8 sayfa beklenen kalıcı slug'larla tanımlıdır", () => {
+  it("14 sayfa beklenen kalıcı slug'larla tanımlıdır", () => {
     expect(SERVICES.map((service) => service.slug)).toEqual(EXPECTED_SLUGS);
   });
 
@@ -125,7 +131,7 @@ describe("hizmet sayfaları: SEO", () => {
     }
   });
 
-  it("site haritası liste sayfasını ve 8 hizmet sayfasını içerir", async () => {
+  it("site haritası liste sayfasını ve tüm hizmet sayfasını içerir", async () => {
     const { default: sitemap } = await import("@/app/sitemap");
     const urls = (await sitemap()).map((entry) => entry.url);
     const expected = ["/hizmetler", ...EXPECTED_SLUGS.map((slug) => `/hizmetler/${slug}`)];
@@ -205,7 +211,12 @@ describe("makale → hizmet sayfası eşlemesi", () => {
     ["Ozonlu Yağ Nedir?", "/hizmetler/lokal-ozon-uygulamalari"],
     ["Kronik Yorgunluk ve Otoimmün Hastalıklarda Majör Ozon Tedavisinin Gücü", "/hizmetler/major-ozon-tedavisi"],
     ["Tenisçi Dirseğinde Ozon Tedavisi (Lateral Epikondilit)", "/hizmetler/agri-tedavisinde-ozon"],
-    ["Periferik Arter Hastalığında Ozon Tedavisi", "/hizmetler/major-ozon-tedavisi"],
+    ["Periferik Arter Hastalığında Ozon Tedavisi", "/hizmetler/periferik-arter-hastaliginda-ozon"],
+    ["Fibromiyalji ve Ozon Tedavisi", "/hizmetler/fibromiyaljide-ozon"],
+    ["Karpal Tünel Sendromunda Ozon", "/hizmetler/karpal-tunel-sendromunda-ozon"],
+    ["Topuk Dikeni ve Plantar Fasiit", "/hizmetler/plantar-fasiitte-ozon"],
+    ["Donuk Omuz Tedavisinde Ozon", "/hizmetler/omuz-agrisinda-ozon"],
+    ["Miyofasiyal Ağrı Sendromu ve Tetik Noktalar", "/hizmetler/miyofasiyal-agri-sendromunda-ozon"],
   ];
 
   it.each(cases)("%s", (title, href) => {
