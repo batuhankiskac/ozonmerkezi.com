@@ -3,7 +3,8 @@ import site from "@/data/site.json";
 
 export const SITE_NAME = site.brand.siteName;
 
-const MAX_TITLE_WITH_SITE_NAME = 65;
+// Arama sonuçlarında kesilmemesi için <title> en çok 60 karakter olur.
+const MAX_TITLE_LENGTH = 60;
 
 const FALLBACK_IMAGE = { url: "/og.jpg", width: 1200, height: 630 };
 
@@ -16,6 +17,16 @@ type PageMetadataOptions = {
   publishedTime?: string | null;
   modifiedTime?: string | null;
 };
+
+// 60 karakteri aşan başlığı son sözcük sınırında keser ve "…" ekler. Uzun
+// makale başlıkları için önce data/seo-titles.ts'teki elle yazılmış kısa
+// başlık kullanılır; bu yalnız yeni makaleler için güvenlik ağıdır.
+export function fitTitle(title: string, max = MAX_TITLE_LENGTH): string {
+  if (title.length <= max) return title;
+  const cut = title.slice(0, max - 1);
+  const head = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:\-–—(]+$/, "");
+  return `${head || cut}…`;
+}
 
 // Next.js metadata birleştirmesi yüzeyseldir: openGraph/twitter nesnesi
 // tanımlayan sayfa üst düzeydeki alanları tamamen ezer. Bu yüzden her sayfa
@@ -30,12 +41,13 @@ export function pageMetadata({
   modifiedTime,
 }: PageMetadataOptions): Metadata {
   // Site adını zaten içeren başlıklar (ana sayfa) şablonsuz kullanılır. Site adı
-  // eklenince arama sonucunda kesilecek kadar uzun başlıklar da (> 65 karakter)
-  // site adı olmadan kullanılır; anahtar kelimeler görünür kalır.
+  // eklenince 60 karakteri aşan başlıklar da site adı olmadan kullanılır;
+  // anahtar kelimeler görünür kalır. Başlığın kendisi de uzunsa fitTitle keser.
+  const bare = fitTitle(title);
   const hasSiteName =
     title.includes(SITE_NAME) ||
-    `${title} | ${SITE_NAME}`.length > MAX_TITLE_WITH_SITE_NAME;
-  const fullTitle = hasSiteName ? title : `${title} | ${SITE_NAME}`;
+    `${bare} | ${SITE_NAME}`.length > MAX_TITLE_LENGTH;
+  const fullTitle = hasSiteName ? bare : `${bare} | ${SITE_NAME}`;
   const images = image ? [{ url: image }] : [FALLBACK_IMAGE];
 
   const common = {
@@ -48,7 +60,7 @@ export function pageMetadata({
   };
 
   return {
-    title: hasSiteName ? { absolute: title } : title,
+    title: hasSiteName ? { absolute: bare } : bare,
     description,
     alternates: { canonical: path },
     openGraph:

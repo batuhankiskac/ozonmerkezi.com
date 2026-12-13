@@ -132,7 +132,18 @@ describe("pageMetadata başlık uzunluğu", () => {
     expect(meta.openGraph?.title).toBe(`Makaleler | ${SITE_NAME}`);
   });
 
-  it("site adıyla 65 karakteri aşan başlığı site adı olmadan kullanır", () => {
+  it("60 karakteri aşan başlığı sözcük sınırında keser", () => {
+    const meta = pageMetadata({
+      title: "Kronik Yorgunluk ve Otoimmün Hastalıklarda Majör Ozon Tedavisinin Gücü",
+      description: "d",
+      path: "/x",
+    });
+    const title = (meta.title as { absolute: string }).absolute;
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(title.endsWith("…")).toBe(true);
+  });
+
+  it("site adıyla 60 karakteri aşan başlığı site adı olmadan kullanır", () => {
     const title = "Hashimoto Tiroiditi Belirtileri, Tahlilleri ve Takip Süreci";
     const meta = pageMetadata({ title, description: "d", path: "/x" });
     expect(meta.title).toEqual({ absolute: title });

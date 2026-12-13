@@ -37,6 +37,7 @@ export const clinicSchema = {
   openingHours: "Mo-Sa 09:00-18:00",
   openingHoursSpecification: OPENING_HOURS,
   hasMap: contactData.mapsLink,
+  areaServed: { "@type": "City", name: contactData.addressParts.addressRegion },
   availableService: {
     "@type": "MedicalTherapy",
     name: "Medikal ozon tedavisi",

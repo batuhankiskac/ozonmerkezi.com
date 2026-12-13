@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { type CSSProperties, Suspense } from "react";
 import ExternalLink from "@/components/ExternalLink";
 import LoadingState from "@/components/LoadingState";
@@ -8,11 +9,23 @@ import { pageMetadata } from "@/lib/metadata";
 import contactData from "@/data/contact.json";
 import styles from "./page.module.css";
 
-export const metadata = pageMetadata({
-  title: "Videolar",
-  description: "Medikal ozon tedavisi ve uygulama yöntemleri üzerine Prof. Dr. Muharrem Kıskaç'ın videoları.",
-  path: "/videolar",
-});
+// Video yokken sayfa noindex olur (sitemap.ts de haritaya eklemez); ilk video
+// eklendiğinde kendiliğinden dizine döner.
+export async function generateMetadata(): Promise<Metadata> {
+  const videos = await getVideos().catch(() => null);
+  return {
+    ...pageMetadata({
+      title: "Videolar",
+      description:
+        "Medikal ozon tedavisi ve uygulama yöntemleri üzerine Prof. Dr. Muharrem Kıskaç'ın videoları.",
+      path: "/videolar",
+    }),
+    // Okuma hatasında (null) mevcut davranış korunur: index.
+    ...(videos && videos.length === 0
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
+}
 
 // data-enter gecikmesi: sıra numarası CSS'te --i olarak okunur.
 const enterDelay = (i: number) => ({ "--i": i }) as CSSProperties;

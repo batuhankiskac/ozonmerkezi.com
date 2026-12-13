@@ -10,6 +10,7 @@ import {
 } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { relatedArticles } from "@/lib/related";
+import { SEO_TITLE_OVERRIDES } from "@/data/seo-titles";
 import { serviceLinkFor } from "@/data/service-links";
 import { articleSchema } from "@/lib/schema";
 import { excerpt } from "@/lib/text";
@@ -33,7 +34,10 @@ export async function generateMetadata({
   if (!article) notFound();
 
   return pageMetadata({
-    title: article.seoTitle?.trim() || article.title,
+    title:
+      article.seoTitle?.trim() ||
+      SEO_TITLE_OVERRIDES[resolved.slug] ||
+      article.title,
     description: article.metaDescription?.trim() || excerpt(article.summary),
     path: articlePath(resolved),
     image: article.imageUrl,
