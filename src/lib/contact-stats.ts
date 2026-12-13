@@ -6,6 +6,8 @@ export const CONTACT_SOURCES = [
   "ads",
   "organic",
   "social",
+  "instagram",
+  "youtube",
   "sister",
   "direct",
   "other",
@@ -27,7 +29,24 @@ const BOT_PATTERN = /bot|crawl|spider|headless|lighthouse/i;
 const ADS_PARAMS = ["gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"];
 const SEARCH_HOST = /(^|\.)(google|bing|yandex|duckduckgo|yahoo|ecosia)\./i;
 const SOCIAL_HOST =
-  /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|youtube\.com|youtu\.be|t\.co|twitter\.com|x\.com|linkedin\.com|lnkd\.in|tiktok\.com|pinterest\.com|whatsapp\.com|wa\.me|telegram\.org|t\.me)$/i;
+  /(^|\.)(facebook\.com|fb\.com|fb\.me|t\.co|twitter\.com|x\.com|linkedin\.com|lnkd\.in|tiktok\.com|pinterest\.com|whatsapp\.com|wa\.me|telegram\.org|t\.me)$/i;
+const INSTAGRAM_HOST = /(^|\.)(instagram\.com|ig\.me)$/i;
+const YOUTUBE_HOST = /(^|\.)(youtube\.com|youtu\.be)$/i;
+const UTM_INSTAGRAM = ["instagram", "ig"];
+const UTM_YOUTUBE = ["youtube", "yt"];
+const UTM_SOCIAL = [
+  "facebook",
+  "fb",
+  "tiktok",
+  "twitter",
+  "x",
+  "linkedin",
+  "whatsapp",
+  "telegram",
+  "pinterest",
+  "threads",
+  "snapchat",
+];
 // Aynı hekime ait dört site; biri diğerinden gelen ziyaretçi "kardeş site" sayılır.
 export const SISTER_HOSTS = [
   "profdrmuharremkiskac.com",
@@ -57,11 +76,22 @@ export function classifySource(
       ? { source: "ads", campaign }
       : { source: "ads" };
   }
+  // utm_source yalnız sınıfa çevrilir; değerin kendisi saklanmaz. Instagram
+  // uygulama içi tarayıcısı referrer göndermediği için asıl yol budur.
+  const utm = (params.get("utm_source") ?? "").trim().toLowerCase();
+  if (utm) {
+    if (UTM_INSTAGRAM.includes(utm)) return { source: "instagram" };
+    if (UTM_YOUTUBE.includes(utm)) return { source: "youtube" };
+    if (UTM_SOCIAL.includes(utm)) return { source: "social" };
+    return { source: "other" };
+  }
   if (!referrer) return { source: "direct" };
   try {
     const host = bareHost(new URL(referrer).hostname);
     if (currentHost && host === bareHost(currentHost)) return { source: "direct" };
     if ((SISTER_HOSTS as readonly string[]).includes(host)) return { source: "sister" };
+    if (INSTAGRAM_HOST.test(host)) return { source: "instagram" };
+    if (YOUTUBE_HOST.test(host)) return { source: "youtube" };
     if (SEARCH_HOST.test(host)) return { source: "organic" };
     if (SOCIAL_HOST.test(host)) return { source: "social" };
   } catch {

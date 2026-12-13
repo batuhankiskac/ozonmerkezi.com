@@ -25,7 +25,17 @@ const SOURCE_LABELS: Array<[ContactSource, string, string]> = [
   [
     "social",
     "Sosyal medya",
-    "Instagram, YouTube, Facebook, LinkedIn gibi bir sosyal ağdaki bağlantıya tıklayıp geldi.",
+    "Facebook, LinkedIn, TikTok, X gibi (Instagram ve YouTube hariç) bir sosyal ağdaki bağlantıya tıklayıp geldi.",
+  ],
+  [
+    "instagram",
+    "Instagram",
+    "Instagram'daki bir bağlantıdan (profil, hikaye, gönderi) geldi. Uygulama içi tarayıcı kaynak bildirmediği için bağlantıya utm_source=instagram eklenmelidir.",
+  ],
+  [
+    "youtube",
+    "YouTube",
+    "YouTube'daki bir bağlantıdan (video açıklaması, kanal) geldi. Kaynak bildirilmezse bağlantıya utm_source=youtube eklenmelidir.",
   ],
   [
     "sister",
@@ -116,8 +126,10 @@ export default async function MeasurementPage() {
           <p className={styles.note}>
             Kaynak, ziyaretçinin siteye ilk girdiği sayfada belirlenir ve o ziyaret
             boyunca aynı kalır. &quot;Sosyal medya&quot; ve &quot;Kardeş siteler&quot;
-            10 Aralık 2026&apos;da ayrıldı; o tarihten önceki bu ziyaretler
-            &quot;Diğer&quot; içinde sayıldı.
+            10 Aralık 2026&apos;da, &quot;Instagram&quot; ve &quot;YouTube&quot; 13
+            Aralık 2026&apos;da ayrıldı; o tarihlerden önceki bu ziyaretler
+            &quot;Diğer&quot;, &quot;Doğrudan&quot; veya &quot;Sosyal medya&quot;
+            içinde sayıldı.
           </p>
 
           <h2 className={styles.heading}>Reklam kampanyaları</h2>
