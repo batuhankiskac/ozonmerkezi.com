@@ -203,6 +203,16 @@ export const getVideos = cache(
   (): Promise<Video[]> => orFallback(cachedVideos, []),
 );
 
+// False when the videos could not be read. getVideos() also returns an empty list
+// then, if the read fails during the build.
+export async function videosKnownToBeEmpty(): Promise<boolean> {
+  try {
+    return (await cachedVideos()).length === 0;
+  } catch {
+    return false;
+  }
+}
+
 // Yalnız listede bulunan id'ler sorgulanır; rastgele id'ler önbellek kaydı
 // oluşturmaz ve "/" içeren id'ler doc() çağrısına ulaşmaz.
 export const getArticle = cache(

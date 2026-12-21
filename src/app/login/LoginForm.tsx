@@ -9,7 +9,13 @@ import { auth } from "@/firebase/config";
 import styles from "./page.module.css";
 
 function authErrorMessage(error: unknown): string {
-  const code = error instanceof FirebaseError ? error.code : "";
+  // fetch() rejects with a TypeError when the session request gets no answer.
+  const code =
+    error instanceof FirebaseError
+      ? error.code
+      : error instanceof TypeError
+        ? "auth/network-request-failed"
+        : "";
   switch (code) {
     case "auth/invalid-credential":
     case "auth/wrong-password":
@@ -36,8 +42,6 @@ async function sessionError(response: Response): Promise<string> {
 }
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
@@ -45,6 +49,13 @@ export default function LoginForm() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
+    // Read from the page, not from state: a password manager may fill the fields
+    // before React listens. They have no name, so that a submit without
+    // JavaScript cannot put the password in the address.
+    const valueOf = (id: string) =>
+      (event.currentTarget.elements.namedItem(id) as HTMLInputElement).value;
+    const email = valueOf("email");
+    const password = valueOf("password");
 
     if (!auth) {
       setError("Firebase istemci yapılandırması eksik.");
@@ -84,8 +95,6 @@ export default function LoginForm() {
           type="email"
           id="email"
           autoComplete="username"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
           required
           className={styles.input}
         />
@@ -96,8 +105,6 @@ export default function LoginForm() {
           type="password"
           id="password"
           autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
           required
           className={styles.input}
         />

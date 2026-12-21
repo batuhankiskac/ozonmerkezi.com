@@ -91,6 +91,13 @@ stay short and the details go to the owner.
 | BH-54 | `src/data/service-links.ts` | CONTRACT | "Diyabetik yara" titles went to the general diabetes page (side effect of BH-44) | fixed (low) | `tests/review-findings.test.tsx` |
 | - | `src/components/admin/*`, admin pages at 320 to 1280 px, browser in another time zone | BND | Long texts, wide tables, dates | rejected (only an unbroken 160-character word in a summary overflows) | - |
 | - | `content.ts`, `content-admin.ts`, `slug.ts`, `article-approval.ts`, `auth.ts`, `proxy.ts` and 5 more | - | 115 deliberate small code errors: 22 not noticed by the tests, most without effect | tests added for 3 behaviours; the code was correct | `tests/content-visibility.test.ts`, `tests/content-admin.test.ts` |
+| BH-55 | `src/app/login/LoginForm.tsx` | STATE, ERR | Fields filled in before the page was interactive were sent empty; a dropped connection was reported as a wrong password | fixed (low) | `tests/login-form.test.tsx` |
+| BH-56 | `src/components/admin/SubmitButton.tsx`, `AdminActionForm.tsx` | STATE | Before the page was interactive (slow connection), "Sil" deleted without asking and the edit form lost typed text | fixed (medium) | `tests/admin-form-loss.test.ts` |
+| BH-57 | `src/lib/contact-beacon.ts` | STATE | An ad clicked in a tab that had visited the site before was counted under the old source | fixed (medium) | `tests/contact-beacon.test.ts` |
+| BH-58 | `src/lib/contact-beacon.ts` | STATE | A site link opened in a new tab counted as a second visit | fixed (low) | `tests/contact-beacon.test.ts` |
+| BH-59 | `src/app/(site)/videolar/page.tsx`, `src/lib/content.ts` | ERR | A build that could not read the videos published the page as noindex until its first renewal | fixed (low) | `tests/content-visibility.test.ts` |
+| - | `AnalyticsConsent.tsx`, `analytics.ts` | STATE | Google Tag Manager does not see the ad click id if consent is given on a later page | open question (depends on the container and the privacy notice) | - |
+| - | `/makaleler/[id]`, `/hizmetler/[slug]` | ERR | Unknown article without JavaScript shows an empty 404; badly encoded addresses return 500 | rejected (framework behaviour, no effect on visitors with JavaScript or on search) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -126,3 +133,4 @@ the merged code, limited by time instead of by the stop rule.
 | 14 | server side (separate reviewer), database outage on public pages, admin navigation in a browser | 8 | 4 | 2 | 2 |
 | 15 | public pages in a browser (separate reviewer), random schedule sequences | 6 | 5 | 1 | 3 |
 | 16 | second review of the diff since round 10, admin pages, strength of the tests | 4 | 3 | 1 | 1 |
+| 17 | login page and slow page start in a browser, HTTP level, visit measurement (separate reviewer) | 8 | 5 | 2 | 2 |

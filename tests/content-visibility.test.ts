@@ -351,3 +351,35 @@ describe("makale slug çözümü (SEO)", () => {
     expect(await content.resolveArticleParam("%E0%A4%A")).toBeNull();
   });
 });
+
+// BH-59: a build without a database read published /videolar as noindex.
+describe("videosKnownToBeEmpty", () => {
+  it("is true only after a successful read without videos", async () => {
+    await load();
+    expect(await content.videosKnownToBeEmpty()).toBe(true);
+    await load({ "videos/a": { title: "V", youtubeId: "dQw4w9WgXcQ" } });
+    expect(await content.videosKnownToBeEmpty()).toBe(false);
+  });
+
+  it("is false when the build cannot read, although the list falls back to empty", async () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await load();
+    h.getAdminDb.mockReturnValue(null);
+    expect(await content.getVideos()).toEqual([]);
+    expect(await content.videosKnownToBeEmpty()).toBe(false);
+    log.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it("decides the robots tag of /videolar", async () => {
+    await load();
+    h.getAdminDb.mockReturnValue(null);
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { generateMetadata } = await import("@/app/(site)/videolar/page");
+    expect((await generateMetadata()).robots).toBeUndefined();
+    log.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});

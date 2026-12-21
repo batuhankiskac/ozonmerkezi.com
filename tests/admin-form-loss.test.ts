@@ -2,7 +2,7 @@
 // admin has typed. The complete flow was also checked in a browser.
 import { NextRequest } from "next/server";
 import { redirect } from "next/navigation";
-import { beforeEach, expect, it, vi } from "vitest";
+import { describe, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getAdminDb: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -59,4 +59,25 @@ it("still lets the redirect after a save through", async () => {
   await expect(safeAction(async () => redirect("/admin/makaleler"))).rejects.toThrow(
     "NEXT_REDIRECT",
   );
+});
+
+// BH-56: until the page's JavaScript runs, a click on "Sil" deleted without
+// asking and "Kaydet" reloaded the page without the typed text.
+describe("buttons before the page is interactive", () => {
+  it("cannot be pressed", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { default: DeleteContentForm } = await import("@/components/admin/DeleteContentForm");
+    const { default: AdminActionForm } = await import("@/components/admin/AdminActionForm");
+    const action = async () => ({});
+    for (const html of [
+      renderToStaticMarkup(createElement(DeleteContentForm, { id: "a", deleteAction: action })),
+      renderToStaticMarkup(
+        createElement(AdminActionForm, { action, submitLabel: "Kaydet", children: null }),
+      ),
+    ]) {
+      expect(html).toMatch(/<button type="submit" disabled=""/);
+      if (html.includes("Kaydet")) expect(html).toContain("<fieldset disabled");
+    }
+  });
 });

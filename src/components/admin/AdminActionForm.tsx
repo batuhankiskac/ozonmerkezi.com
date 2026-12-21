@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import type { FormState } from "@/app/admin/actions";
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_UPLOAD_BYTES } from "@/lib/validation";
 import { safeAction } from "./safe-action";
-import SubmitButton from "./SubmitButton";
+import SubmitButton, { useInteractive } from "./SubmitButton";
 import styles from "./AdminForm.module.css";
 
 interface AdminActionFormProps {
@@ -24,6 +24,9 @@ export default function AdminActionForm({
   );
   const [clientError, setClientError] = useState<string | null>(null);
   const error = clientError ?? state.error;
+  // Until the page is interactive, React would put the saved text back over what
+  // was typed, and a submit would reload the page without it.
+  const interactive = useInteractive();
 
   // Form action yerine onSubmit kullanılır; böylece hata durumunda React
   // formu sıfırlamaz ve girilen içerik kaybolmaz.
@@ -42,13 +45,15 @@ export default function AdminActionForm({
 
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
-      {children}
+      <fieldset disabled={!interactive} className={styles.fields}>
+        {children}
+      </fieldset>
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-      <SubmitButton className={styles.button} pending={pending}>
+      <SubmitButton className={styles.button} pending={pending} disabled={!interactive}>
         {submitLabel}
       </SubmitButton>
     </form>

@@ -36,7 +36,7 @@ export const SISTER_HOSTS = [
   "ozonmerkezi.com",
 ] as const;
 
-const bareHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
+export const bareHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
 
 export function isBotUserAgent(userAgent: string | null | undefined): boolean {
   return BOT_PATTERN.test(userAgent ?? "");

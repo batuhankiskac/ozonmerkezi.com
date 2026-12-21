@@ -4,7 +4,7 @@ import ExternalLink from "@/components/ExternalLink";
 import LoadingState from "@/components/LoadingState";
 import PublicContentList from "@/components/PublicContentList";
 import VideoCard from "@/components/VideoCard";
-import { getVideos } from "@/lib/content";
+import { getVideos, videosKnownToBeEmpty } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import contactData from "@/data/contact.json";
 import styles from "./page.module.css";
@@ -12,7 +12,6 @@ import styles from "./page.module.css";
 // Video yokken sayfa noindex olur (sitemap.ts de haritaya eklemez); ilk video
 // eklendiğinde kendiliğinden dizine döner.
 export async function generateMetadata(): Promise<Metadata> {
-  const videos = await getVideos().catch(() => null);
   return {
     ...pageMetadata({
       title: "Videolar",
@@ -20,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
         "Medikal ozon tedavisi ve uygulama yöntemleri üzerine Prof. Dr. Muharrem Kıskaç'ın videoları.",
       path: "/videolar",
     }),
-    // Okuma hatasında (null) mevcut davranış korunur: index.
-    ...(videos && videos.length === 0
+    // Okuma hatasında (build sırasında da) mevcut davranış korunur: index.
+    ...((await videosKnownToBeEmpty())
       ? { robots: { index: false, follow: true } }
       : {}),
   };
