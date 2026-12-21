@@ -27,7 +27,7 @@ stay short and the details go to the owner.
 | BH-13 | `src/lib/uploads.ts` | ERR | Image cleanup could throw after the document was committed: the admin saw an error and the public cache was not refreshed | fixed (medium) | `tests/admin-config-and-input.test.ts` |
 | BH-14 | `src/lib/validation.ts`, `src/lib/article-approval.ts` | BND | Browsers send `\r\n`: multi-line text at the textarea limit was refused, review notes were cut silently | fixed (low) | `tests/admin-config-and-input.test.ts`, `tests/article-approval.test.ts` |
 | - | `src/lib/content-admin.ts` | BND | A selected zero-byte image is ignored without a message | rejected (indistinguishable from "no file" for some form encoders) | - |
-| - | `src/lib/content-admin.ts` | STATE | Image of a rejected article may be shared with its revision and be deleted with it | open question (depends on makale-studio) | - |
+| - | `src/lib/content-admin.ts` | STATE | Image of a rejected article may be shared with its revision and be deleted with it | confirmed later as BH-41 | - |
 | BH-15 | `src/lib/schema.ts`, `makaleler/[id]/page.tsx`, `src/app/sitemap.ts` | CONTRACT | Scheduled articles were published with a modification date (approval) earlier than the publication date in JSON-LD, Open Graph and the sitemap | fixed (medium) | `tests/publication-dates.test.tsx` |
 | BH-16 | `src/lib/schema.ts` | BND | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 Istanbul time showed the previous day | fixed (low) | `tests/publication-dates.test.tsx` |
 | BH-17 | `src/lib/schema.ts` | CONTRACT | JSON-LD citations kept list numbers and Markdown marks that the page removes | fixed (low) | `tests/publication-dates.test.tsx` |
@@ -65,6 +65,9 @@ stay short and the details go to the owner.
 | BH-38 | `src/data/service-links.ts` | BND | The fix BH-28 also excluded "ekleme" (to the joint) | fixed (low) | `tests/fix-side-effects.test.tsx` |
 | BH-39 | `src/components/admin/ArticlePreview.tsx` | STATE | Since BH-21, own-site links in the approval preview replaced the page and a typed review note | fixed (low) | `tests/fix-side-effects.test.tsx` |
 | BH-40 | `src/app/admin/not-found.tsx` | STATE | Since BH-24, a missing record in the admin panel used the public 404 page with analytics | fixed (low) | `tests/fix-side-effects.test.tsx` |
+| BH-41 | `src/lib/content-admin.ts` | STATE | Deleting an article, or replacing its cover, deleted an image file that another article still used | fixed (medium) | `tests/content-admin.test.ts`, browser check |
+| - | `src/lib/content-admin.ts` | CONC | Two tabs editing the same article: the later save silently wins | open question (a conflict check would also refuse saves after an approval in another tab) | - |
+| - | admin flow in two tabs, slow and failing backend | CONC, ERR | Double click, Enter while saving, approving twice, saving a deleted article, retry after a read failure | rejected (correct) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -94,3 +97,4 @@ the merged code, limited by time instead of by the stop rule.
 | 8 | uploads with real image data, seed and migration scripts | 4 | 2 | 1 | 0 |
 | 9 | diff of rounds 1-8, complete admin flow in a browser, admin reads, metadata, related articles, sister links | 3 | 2 | 0 | 0 |
 | 10 | complete diff of pull request 1 (separate reviewer), admin forms with expired session, dropped connection and failing backend | 6 | 6 | 0 | 1 |
+| 11 | shared images, admin flow in two tabs with a slow or failing backend | 3 | 1 | 1 | 1 |
