@@ -1,6 +1,8 @@
 import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
 import siteData from "@/data/site.json";
+import { cleanCitation } from "@/lib/markdown-media";
+import { istanbulDayKey } from "@/lib/publish-schedule";
 import { SITE_URL } from "@/lib/site";
 
 // Sabit @id: makale düğümleri klinik düğümünü tekrar tanımlamadan bu kimliğe
@@ -62,6 +64,8 @@ type ArticleSchemaOptions = {
   imageUrl: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  // Last change visible to the public; defaults to updatedAt.
+  modifiedAt?: string | null;
   publishedAt?: string | null;
   citations?: string[];
 };
@@ -75,11 +79,13 @@ export function articleSchema({
   imageUrl,
   createdAt,
   updatedAt,
+  modifiedAt,
   publishedAt,
   citations = [],
 }: ArticleSchemaOptions) {
   const url = `${SITE_URL}${path}`;
-  const modified = updatedAt ?? createdAt;
+  const reviewed = updatedAt ?? createdAt;
+  const modified = modifiedAt ?? reviewed;
   const published = publishedAt ?? createdAt;
   const physician = {
     "@type": "Person",
@@ -100,7 +106,7 @@ export function articleSchema({
         description,
         inLanguage: "tr-TR",
         reviewedBy: physician,
-        ...(modified ? { lastReviewed: modified.slice(0, 10) } : {}),
+        ...(reviewed ? { lastReviewed: istanbulDayKey(new Date(reviewed)) } : {}),
         ...(imageUrl ? { primaryImageOfPage: imageUrl } : {}),
         breadcrumb: {
           "@type": "BreadcrumbList",
@@ -127,7 +133,7 @@ export function articleSchema({
         ...(imageUrl ? { image: imageUrl } : {}),
         ...(published ? { datePublished: published } : {}),
         ...(modified ? { dateModified: modified } : {}),
-        ...(citations.length > 0 ? { citation: citations } : {}),
+        ...(citations.length > 0 ? { citation: citations.map(cleanCitation) } : {}),
       },
     ],
   };

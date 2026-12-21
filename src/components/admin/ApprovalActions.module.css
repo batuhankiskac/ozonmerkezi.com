@@ -77,6 +77,20 @@
   font-weight: 600;
 }
 
+.notice {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+}
+
+.notice .success {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
 @media (max-width: 700px) {
   .row,
   .approve,

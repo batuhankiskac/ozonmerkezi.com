@@ -1,0 +1,87 @@
+# Bug Hunt Ledger
+
+Ids BH-1 to BH-5 belong to the light round of 2026-12-03 (URL, Markdown-link and
+YouTube-id parsing; slug collision order); see `tests/seo-fixes.test.ts`.
+This ledger starts at BH-10. The repository is public, so security-related rows
+stay short and the details go to the owner.
+
+## Risk map
+| rank | unit | why (boundary / churn / complexity) | categories |
+|---|---|---|---|
+| 1 | `src/app/admin/**`, `src/lib/auth.ts`, `src/app/api/session` | auth boundary, few page tests | SEC |
+| 2 | `src/lib/slug.ts`, `src/lib/content-admin.ts`, `src/lib/content.ts` | public URLs, Firestore writes, caching | STATE, ERR |
+| 3 | `src/lib/article-approval.ts`, `src/lib/publish-schedule.ts` | time zones, concurrency | BND, CONC |
+| 4 | `src/lib/schema.ts`, `src/lib/metadata.ts`, `src/app/sitemap.ts` | dates and structured data | CONTRACT |
+| 5 | `src/lib/markdown-media.ts`, `ContentDetail`, `ArticlePreview` | parsing of stored text | BND, SEC |
+| 6 | `src/app/api/olcum`, `src/lib/contact-stats*.ts`, `contact-beacon.ts` | public write endpoint, recent churn | RES, STATE |
+| 7 | `AnalyticsConsent`, `src/app/not-found.tsx`, `ContactClickTracker` | consent state | STATE |
+| 8 | `src/data/service-links.ts`, `hizmetler/[slug]` | new, differs from the sister sites | CONTRACT |
+| 9 | `scripts/*.mjs`, `src/lib/uploads.ts`, `src/lib/validation.ts` | duplicated rules, file input | BND, ERR |
+
+## Findings
+| id | file | cat | defect (one line) | status | test / fix ref |
+|---|---|---|---|---|---|
+| BH-10 | `src/app/admin/**/page.tsx` | SEC | Admin pages did not check the session themselves | fixed (high) | `tests/admin-pages-auth.test.ts` |
+| BH-11 | `src/lib/content-admin.ts`, `src/lib/slug.ts` | STATE | Deleting an article moved every same-title article to a new URL (`x-2` became `x`, old address 404) | fixed (medium) | `tests/slug-stability.test.ts` |
+| BH-12 | `src/lib/firebase-admin.ts`, `next.config.ts`, `scripts/*.mjs` | BND | Blank env values copied from `env-example.txt` blocked the documented fallback, so uploads had no bucket | fixed (low) | `tests/admin-config-and-input.test.ts` |
+| BH-13 | `src/lib/uploads.ts` | ERR | Image cleanup could throw after the document was committed: the admin saw an error and the public cache was not refreshed | fixed (medium) | `tests/admin-config-and-input.test.ts` |
+| BH-14 | `src/lib/validation.ts`, `src/lib/article-approval.ts` | BND | Browsers send `\r\n`: multi-line text at the textarea limit was refused, review notes were cut silently | fixed (low) | `tests/admin-config-and-input.test.ts`, `tests/article-approval.test.ts` |
+| - | `src/lib/content-admin.ts` | BND | A selected zero-byte image is ignored without a message | rejected (indistinguishable from "no file" for some form encoders) | - |
+| - | `src/lib/content-admin.ts` | STATE | Image of a rejected article may be shared with its revision and be deleted with it | open question (depends on makale-studio) | - |
+| BH-15 | `src/lib/schema.ts`, `makaleler/[id]/page.tsx`, `src/app/sitemap.ts` | CONTRACT | Scheduled articles were published with a modification date (approval) earlier than the publication date in JSON-LD, Open Graph and the sitemap | fixed (medium) | `tests/publication-dates.test.tsx` |
+| BH-16 | `src/lib/schema.ts` | BND | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 Istanbul time showed the previous day | fixed (low) | `tests/publication-dates.test.tsx` |
+| BH-17 | `src/lib/schema.ts` | CONTRACT | JSON-LD citations kept list numbers and Markdown marks that the page removes | fixed (low) | `tests/publication-dates.test.tsx` |
+| - | `src/lib/publish-schedule.ts`, `src/lib/article-approval.ts` | BND, CONC | Slot at exactly 10:00, day and year rollover, concurrent approvals, invalid dates | rejected (correct and already tested) | - |
+| BH-18 | `next.config.ts` | CONTRACT | The Markdown renderer accepts `storage.googleapis.com` images but the CSP blocked them, so they appeared broken | fixed (medium) | `tests/content-links.test.tsx` |
+| BH-19 | `src/lib/markdown-media.ts` | BND | Citation addresses written as `<https://...>`, in emphasis or in curly quotes linked to a wrong address | fixed (medium) | `tests/content-links.test.tsx` |
+| BH-20 | `src/lib/markdown-media.ts` | BND | An own-domain link with a doubled slash was turned into a link to another host | fixed (low) | `tests/content-links.test.tsx` |
+| BH-21 | `src/components/admin/ArticlePreview.tsx` | CONTRACT | The approval preview dropped phone links that the published article keeps | fixed (low) | `tests/content-links.test.tsx` |
+| - | `src/lib/text.ts`, `markdown-media.ts`, `sister-links.ts`, `slug.ts` | PERF | Slow regular expressions on 20,000-character hostile input | rejected (all below 150 ms) | - |
+| - | `src/lib/schema.ts` | SEC | JSON-LD script breakout | rejected (`<` is escaped, tested) | - |
+| BH-22 | `src/lib/contact-stats-server.ts`, `src/lib/public-paths.ts` | RES | The contact counter stored any page name it was sent, so the daily document could grow without limit; a trailing slash also split one page in two | fixed (medium) | `tests/contact-endpoint.test.ts` |
+| BH-23 | `src/app/api/olcum/route.ts` | RES | Oversized bodies were read completely before being refused | fixed (low) | `tests/contact-endpoint.test.ts` |
+| - | `src/lib/contact-stats.ts` | BND | Istanbul day at UTC midnight, malformed payloads, corrupt stored source | rejected (handled) | - |
+| BH-24 | `src/app/not-found.tsx` | STATE | On 404 pages of unmatched URLs the cookie preferences button did nothing and contact clicks were not counted | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-25 | `src/components/AnalyticsConsent.tsx` | STATE | The cookie dialog stayed open over the policy page after following its own link | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-26 | `src/components/AnalyticsConsent.tsx` | STATE | Consent given in another tab started GTM before the consent update, so the first tags ran as denied | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-27 | `tests/e2e/site.spec.ts` | CONTRACT | The e2e suite still expected `/hizmetler` to return 404 | fixed (test only) | `tests/e2e/site.spec.ts` |
+| - | `src/app/not-found.tsx` | CONTRACT | 404 pages carry both `noindex` and `index, follow` | rejected (search engines apply the stricter rule, status is 404) | - |
+| - | `src/lib/analytics.ts` | STATE | GTM loading without or after withdrawn consent | rejected (browser check: never loaded before consent or after a reload) | - |
+| BH-28 | `src/data/service-links.ts` | CONTRACT | Titles with "yararları" or "eklemek" linked to the wound care and joint pain service pages | fixed (low) | `tests/service-topics.test.ts` |
+| BH-29 | `src/data/sister-sites.ts` | BND | Upper-case "SIBO" titles did not match the sister site (Turkish lower-casing) | fixed (low) | `tests/service-topics.test.ts` |
+| BH-30 | `src/app/(site)/hizmetler/[slug]/page.tsx` | ERR | A failed article read made a static service page fail to render | fixed (medium) | `tests/service-topics.test.ts` |
+| - | `src/data/services/**` | CONTRACT | Slugs, references, related links, FAQ schema and unknown-slug 404 | rejected (correct and tested) | - |
+| BH-31 | `scripts/seed-content.mjs` | BND | The seed script had its own YouTube pattern: it cut invalid ids to 11 characters, accepted other hosts and refused `/live/` links | fixed (low) | `tests/seed-script.test.ts` |
+| BH-32 | `src/lib/uploads.ts` | ERR | Photos above 40 megapixels were reported as unreadable instead of too large | fixed (low) | `tests/upload-processing.test.ts` |
+| - | `src/lib/uploads.ts` | SEC, BND | Wrong type behind an image name, EXIF rotation and metadata, AVIF, file names, stored path versus URL | rejected (correct, now tested) | - |
+| - | `scripts/seed-content.mjs` | STATE | `--force` with a changed title moves the URL of an article without a stored slug | open question (documented overwrite, seed file is empty) | - |
+| BH-33 | `src/components/admin/ApprovalActions.tsx` | STATE | The typed review note was erased when rejecting an article failed | fixed (low) | `tests/approval-feedback.test.tsx`, browser check |
+| BH-34 | `src/components/admin/ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | The result message (with the publication date) was never visible, because the handled article leaves the list at once | fixed (low) | `tests/approval-feedback.test.tsx`, browser check |
+| - | `src/app/(site)/makaleler/[id]/page.tsx` | CONTRACT | The redirect from old `/makaleler/<id>` addresses drops the query string (ad click ids) | open question (reproduced; keeping it needs dynamic rendering or a proxy lookup) | - |
+| - | diff of rounds 1-8, admin flow (approve, reject, unschedule, edit, delete, create with image) | all | Run in a browser on a production build with an in-memory Firestore | rejected (no other defect) | - |
+
+## Eliminated bug classes
+| pattern | instances fixed | guard |
+|---|---|---|
+| Admin page without its own `requireAdmin()` | 11 pages | the test discovers every `page.tsx` under `src/app/admin` |
+| `process.env.X ?? fallback` with blank values | 5 | grep |
+| `updatedAt` shown as the public modification date | 3 | `effectiveModifiedAt()` |
+| Link rules duplicated between the article page and the preview | 2 | shared `src/components/MarkdownLink.tsx` |
+| Request data used as Firestore field names | 1 (pages) | `isPublicPath()` |
+| Static page that depends on an optional Firestore read | 1 | - |
+| Parser rules copied into `scripts/` | 1 (YouTube ids) | script tests run the real file with `--dry-run` |
+
+## Yield
+| round | units | findings | confirmed | rejected | medium or higher |
+|---|---|---|---|---|---|
+| 1 | admin auth: session route, layout, pages, server actions, proxy | 1 | 1 | 0 | 1 |
+| 2 | content save/delete, slugs, uploads, Firebase config, form validation | 6 | 4 | 1 | 2 |
+| 3 | approval, scheduling, time zones, article dates in JSON-LD, metadata and sitemap | 4 | 3 | 1 | 1 |
+| 4 | Markdown, citations, media, CSP, JSON-LD escaping, admin preview | 6 | 4 | 2 | 2 |
+| 5 | contact counter: endpoint, storage, summary, client beacon | 3 | 2 | 1 | 1 |
+| 6 | consent, contact tracking, 404 pages, headings and landmarks in a real browser | 6 | 4 | 2 | 3 |
+| 7 | `hizmetler/[slug]`, service links, sister sites | 4 | 3 | 1 | 1 |
+| 8 | uploads with real image data, seed and migration scripts | 4 | 2 | 1 | 0 |
+| 9 | diff of rounds 1-8, complete admin flow in a browser, admin reads, metadata, related articles, sister links | 3 | 2 | 0 | 0 |
+
+Stopped after round 9: rounds 8 and 9 confirmed no medium or higher bug.

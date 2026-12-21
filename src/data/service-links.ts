@@ -4,7 +4,8 @@ type Topic = { title: string; keywords?: string[] };
 export type ServiceLink = { href: string; title: string };
 
 // Sıra önemlidir: özel konular (diyabetik ayak, hastalık sayfaları, ağrı)
-// genel konulardan (diyabet, majör) önce gelir.
+// genel konulardan (diyabet, majör) önce gelir. "yara" kökü "yarar" ve "yarat-"
+// sözcüklerini, "eklem" kökü "eklemek" fiilini kapsamaz.
 const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/diyabetik-ayakta-ozon",
@@ -65,7 +66,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
     href: "/hizmetler/agri-tedavisinde-ozon",
     title: "Ağrı tedavisinde ozon",
     pattern:
-      /\bbel\b|\bboyun\b|\bfitik|\bdiz\b|\beklem|\bagri|\bkirecle|\bosteoartrit|\btendinopati|\bepikondilit|\bdirsek|\bspor yaralanma|\bomuz\b/,
+      /\bbel\b|\bboyun\b|\bfitik|\bdiz\b|\beklem(?!e)|\bagri|\bkirecle|\bosteoartrit|\btendinopati|\bepikondilit|\bdirsek|\bspor yaralanma|\bomuz\b/,
   },
   {
     href: "/hizmetler/major-ozon-tedavisi",
@@ -76,7 +77,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
     href: "/hizmetler/lokal-ozon-uygulamalari",
     title: "Lokal ozon uygulamaları",
     pattern:
-      /\bozon torba|\bozonlu yag|\btorba|\blokal\b|\btopikal|\bcilt\b|\byara|\btirnak|\bmantar|\bvajinal/,
+      /\bozon torba|\bozonlu yag|\btorba|\blokal\b|\btopikal|\bcilt\b|\byara(?![rt])|\btirnak|\bmantar|\bvajinal/,
   },
 ];
 const FALLBACK: ServiceLink = { href: "/hizmetler", title: "Ozon uygulama yöntemleri" };

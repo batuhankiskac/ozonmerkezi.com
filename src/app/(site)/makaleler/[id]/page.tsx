@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
-import { effectivePublishedAt } from "@/lib/article-status";
+import { effectiveModifiedAt, effectivePublishedAt } from "@/lib/article-status";
 import {
   articlePath,
   getArticle,
@@ -43,7 +43,7 @@ export async function generateMetadata({
     image: article.imageUrl,
     type: "article",
     publishedTime: effectivePublishedAt(article),
-    modifiedTime: article.updatedAt,
+    modifiedTime: effectiveModifiedAt(article),
   });
 }
 
@@ -79,6 +79,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         imageUrl: article.imageUrl,
         createdAt: article.createdAt,
         updatedAt: article.updatedAt,
+        modifiedAt: effectiveModifiedAt(article),
         publishedAt: effectivePublishedAt(article),
         citations: article.citations,
       })}

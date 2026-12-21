@@ -331,6 +331,13 @@ describe("rejectArticle (AC11)", () => {
     expect((fs.store.get("articles/a1")!.reviewNote as string).length).toBe(1000);
   });
 
+  it("sınırdaki çok satırlı not kesilmez (BH-14)", async () => {
+    setup({ "articles/a1": pending() });
+    const note = `${"a".repeat(499)}\n${"b".repeat(500)}`;
+    await rejectArticle("a1", note.replace("\n", "\r\n"));
+    expect(fs.store.get("articles/a1")!.reviewNote).toBe(note);
+  });
+
   it.each(["", "   \n "])("boş not (%j) reviewNote alanını siler", async (note) => {
     setup({ "articles/a1": pending({ reviewNote: "eski not" }) });
 

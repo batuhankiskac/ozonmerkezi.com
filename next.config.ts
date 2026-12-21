@@ -26,7 +26,7 @@ const securityHeaders = [
         process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
       } https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://img.youtube.com https://i.ytimg.com https://www.google.com https://www.google.com.tr https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+      "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://storage.googleapis.com https://img.youtube.com https://i.ytimg.com https://www.google.com https://www.google.com.tr https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
       "font-src 'self' data:",
       "connect-src 'self' https://*.google.com https://*.google.com.tr https://*.googleapis.com https://*.doubleclick.net https://*.googleadservices.com https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
       "frame-src https://www.google.com https://www.youtube-nocookie.com https://td.doubleclick.net",
@@ -38,7 +38,7 @@ const securityHeaders = [
 // Storage indirme bağlantıları yalnız projenin kendi bucket'ını kullanır.
 // Bucket build anında bilinmiyorsa geniş (eski) desen korunur.
 const storageBucket =
-  process.env.FIREBASE_STORAGE_BUCKET ??
+  process.env.FIREBASE_STORAGE_BUCKET ||
   process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
 const firebaseStoragePathname = storageBucket
   ? `/v0/b/${storageBucket}/o/**`

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminForm } from "@/components/admin/AdminForm";
 import ServiceFields from "@/components/admin/ServiceFields";
+import { requireAdmin } from "@/lib/auth";
 import { getService } from "@/lib/content";
 import { updateService } from "../../../actions";
 
@@ -9,6 +10,7 @@ export default async function EditServicePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const service = await getService(id);
   if (!service) notFound();

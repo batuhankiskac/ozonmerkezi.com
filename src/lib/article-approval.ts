@@ -4,7 +4,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "./firebase-admin";
 import { isoDate } from "./normalize";
 import { nextFreeSlot } from "./publish-schedule";
-import { FormError } from "./validation";
+import { FormError, normalizeNewlines } from "./validation";
 
 export const REVIEW_NOTE_MAX = 1000;
 export const SCHEDULE_LOCK_PATH = "_locks/articleSchedule";
@@ -60,7 +60,7 @@ export async function approveArticle(
 export async function rejectArticle(id: string, note: string): Promise<void> {
   const db = database();
   const ref = db.collection("articles").doc(id);
-  const trimmed = (note ?? "").trim().slice(0, REVIEW_NOTE_MAX);
+  const trimmed = normalizeNewlines(note ?? "").trim().slice(0, REVIEW_NOTE_MAX);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new FormError("Makale bulunamadı");

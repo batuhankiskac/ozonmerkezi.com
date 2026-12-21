@@ -2,6 +2,7 @@ import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ExternalLink from "@/components/ExternalLink";
+import MarkdownLink, { markdownUrlTransform } from "@/components/MarkdownLink";
 import {
   allowedImageSrc,
   citationParts,
@@ -37,25 +38,15 @@ export function ArticlePreview({ article }: { article: Article }) {
       <div className={styles.prose}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
+          urlTransform={markdownUrlTransform}
           components={{
             h1: ({ node, ...props }) => {
               void node;
               return <h3 {...props} />;
             },
-            a: ({ node, href, children, ...props }) => {
+            a: ({ node, ...props }) => {
               void node;
-              if (href && EXTERNAL_LINK.test(href)) {
-                return (
-                  <ExternalLink href={href} {...props}>
-                    {children}
-                  </ExternalLink>
-                );
-              }
-              return (
-                <a href={href} {...props}>
-                  {children}
-                </a>
-              );
+              return <MarkdownLink {...props} />;
             },
             img: ({ node, src, alt }) => {
               void node;

@@ -1,10 +1,12 @@
 import AdminContentList from "@/components/admin/AdminContentList";
 import ArticleTabs from "@/components/admin/ArticleTabs";
+import { requireAdmin } from "@/lib/auth";
 import { articleBadge } from "@/lib/article-status";
 import { countPending, listAllArticles } from "@/lib/content-admin-read";
 import { deleteArticle } from "../actions";
 
 export default async function ArticlesAdminPage() {
+  await requireAdmin();
   const [articles, pendingCount] = await Promise.all([
     listAllArticles(),
     countPending().catch(() => 0),

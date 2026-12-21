@@ -73,7 +73,7 @@ export function classifySource(
 // Sorgu dizesini atıp yolu normalleştirir; geçersizse null.
 export function cleanPath(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const path = value.split(/[?#]/)[0];
+  const path = value.split(/[?#]/)[0].replace(/(?<=[^/])\/+$/, "");
   if (!path.startsWith("/") || path.length > MAX_PATH_LENGTH) return null;
   return path;
 }
@@ -122,11 +122,13 @@ export function istanbulDate(date: Date): string {
   }).format(date);
 }
 
-// set(..., { merge: true }) ile yazılacak artırım nesnesi.
+// set(..., { merge: true }) ile yazılacak artırım nesnesi. includePage false ise
+// (sitede olmayan yol) tıklama yalnız toplamlarda sayılır.
 export function buildIncrementData<T>(
   payload: ContactEventPayload,
   date: string,
   inc: T,
+  includePage = true,
 ): Record<string, unknown> {
   const data: Record<string, unknown> = {
     date,
@@ -135,7 +137,7 @@ export function buildIncrementData<T>(
   if (payload.campaign) {
     data.campaigns = { [payload.campaign]: { [payload.event]: inc } };
   }
-  if (payload.event !== "landing") {
+  if (includePage && payload.event !== "landing") {
     data.pages = { [encodePathKey(payload.path)]: { [payload.event]: inc } };
   }
   return data;

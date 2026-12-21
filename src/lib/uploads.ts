@@ -23,10 +23,13 @@ export interface UploadedImage {
 }
 
 async function processImage(source: Buffer): Promise<Buffer> {
-  const image = sharp(source, { limitInputPixels: MAX_INPUT_PIXELS });
-  const metadata = await image.metadata().catch(() => {
-    throw new FormError(UNREADABLE_IMAGE_MESSAGE);
-  });
+  // Reads the header only (no pixels are decoded); an image above the limit is
+  // refused below with its own message.
+  const metadata = await sharp(source, { limitInputPixels: false })
+    .metadata()
+    .catch(() => {
+      throw new FormError(UNREADABLE_IMAGE_MESSAGE);
+    });
   if (!metadata.format || !ALLOWED_FORMATS.has(metadata.format)) {
     throw new FormError(IMAGE_TYPE_MESSAGE);
   }
@@ -39,7 +42,7 @@ async function processImage(source: Buffer): Promise<Buffer> {
   }
 
   try {
-    return await image
+    return await sharp(source, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
       .resize({
         width: 1600,
@@ -114,17 +117,18 @@ export async function deleteImage(
 ): Promise<void> {
   const storage = getAdminStorage();
   if (!storage) return;
-  const bucket = storage.bucket();
 
-  let targetPath = imagePath || null;
-  if (!targetPath && imageUrl) {
-    // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
-    const ref = parseDownloadUrl(imageUrl);
-    if (ref && ref.bucket === bucket.name) targetPath = ref.path;
-  }
-  if (!targetPath) return;
-
+  // The document is already saved or deleted at this point, so no cleanup error
+  // (bucket configuration included) reaches the caller.
   try {
+    const bucket = storage.bucket();
+    let targetPath = imagePath || null;
+    if (!targetPath && imageUrl) {
+      // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
+      const ref = parseDownloadUrl(imageUrl);
+      if (ref && ref.bucket === bucket.name) targetPath = ref.path;
+    }
+    if (!targetPath) return;
     await bucket.file(targetPath).delete({ ignoreNotFound: true });
   } catch (error) {
     console.error("Eski görsel silinemedi:", error);

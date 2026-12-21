@@ -20,6 +20,25 @@ function hostOf(value: string | null): string | null {
   }
 }
 
+// Stops reading as soon as the body limit is passed and returns null then.
+async function readLimited(request: NextRequest): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 function isSameOrigin(request: NextRequest): boolean {
   const source =
     hostOf(request.headers.get("origin")) ??
@@ -41,8 +60,8 @@ export async function POST(request: NextRequest) {
   try {
     if (!isSameOrigin(request)) return noContent();
     if (isBotUserAgent(request.headers.get("user-agent"))) return noContent();
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) return noContent();
+    const text = await readLimited(request);
+    if (text === null) return noContent();
     const payload = validatePayload(JSON.parse(text));
     if (!payload) return noContent();
     await recordContactEvent(payload);

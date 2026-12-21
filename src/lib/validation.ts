@@ -54,6 +54,12 @@ function assertWithinLimit(name: string, value: string, maxLength: number) {
   }
 }
 
+// Browsers turn line breaks into \r\n on submit, while a textarea's maxLength
+// counts each break as one character.
+export function normalizeNewlines(value: string): string {
+  return value.replace(/\r\n?/g, "\n");
+}
+
 export function requiredText(
   formData: FormData,
   name: string,
@@ -63,7 +69,7 @@ export function requiredText(
   if (typeof value !== "string" || !value.trim()) {
     throw new FormError(`${fieldLabel(name)} alanı zorunludur.`);
   }
-  const trimmed = value.trim();
+  const trimmed = normalizeNewlines(value).trim();
   assertWithinLimit(name, trimmed, maxLength);
   return trimmed;
 }
