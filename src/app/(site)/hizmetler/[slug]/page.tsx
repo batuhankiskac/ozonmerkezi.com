@@ -49,8 +49,12 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
   // Makale → hizmet eşlemesi (data/service-links.ts) bu sayfayı gösteren
   // makaleler "Bu konudaki makaleler" altında listelenir. Firestore okunamazsa
-  // getArticles boş liste döndürür; sayfa ISR ile yenilenir.
-  const articles = (await getArticles())
+  // statik içerik makale listesi olmadan gösterilir; sayfa ISR ile yenilenir.
+  const published = await getArticles().catch((error: unknown) => {
+    console.error("Hizmet sayfası için makaleler okunamadı:", error);
+    return [];
+  });
+  const articles = published
     .filter((article) => serviceLinkFor(article).href === path)
     .slice(0, MAX_RELATED_ARTICLES)
     .map((article) => ({ href: articlePath(article), title: article.title }));

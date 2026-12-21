@@ -47,6 +47,10 @@ stay short and the details go to the owner.
 | BH-27 | `tests/e2e/site.spec.ts` | CONTRACT | The e2e suite still expected `/hizmetler` to return 404 | fixed (test only) | `tests/e2e/site.spec.ts` |
 | - | `src/app/not-found.tsx` | CONTRACT | 404 pages carry both `noindex` and `index, follow` | rejected (search engines apply the stricter rule, status is 404) | - |
 | - | `src/lib/analytics.ts` | STATE | GTM loading without or after withdrawn consent | rejected (browser check: never loaded before consent or after a reload) | - |
+| BH-28 | `src/data/service-links.ts` | CONTRACT | Titles with "yararları" or "eklemek" linked to the wound care and joint pain service pages | fixed (low) | `tests/service-topics.test.ts` |
+| BH-29 | `src/data/sister-sites.ts` | BND | Upper-case "SIBO" titles did not match the sister site (Turkish lower-casing) | fixed (low) | `tests/service-topics.test.ts` |
+| BH-30 | `src/app/(site)/hizmetler/[slug]/page.tsx` | ERR | A failed article read made a static service page fail to render | fixed (medium) | `tests/service-topics.test.ts` |
+| - | `src/data/services/**` | CONTRACT | Slugs, references, related links, FAQ schema and unknown-slug 404 | rejected (correct and tested) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -56,6 +60,7 @@ stay short and the details go to the owner.
 | `updatedAt` shown as the public modification date | 3 | `effectiveModifiedAt()` |
 | Link rules duplicated between the article page and the preview | 2 | shared `src/components/MarkdownLink.tsx` |
 | Request data used as Firestore field names | 1 (pages) | `isPublicPath()` |
+| Static page that depends on an optional Firestore read | 1 | - |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
@@ -66,3 +71,4 @@ stay short and the details go to the owner.
 | 4 | Markdown, citations, media, CSP, JSON-LD escaping, admin preview | 6 | 4 | 2 | 2 |
 | 5 | contact counter: endpoint, storage, summary, client beacon | 3 | 2 | 1 | 1 |
 | 6 | consent, contact tracking, 404 pages, headings and landmarks in a real browser | 6 | 4 | 2 | 3 |
+| 7 | `hizmetler/[slug]`, service links, sister sites | 4 | 3 | 1 | 1 |
