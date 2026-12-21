@@ -91,22 +91,24 @@ export default async function MeasurementPage() {
       ) : (
         <>
           <h2 className={styles.heading}>Kaynağa göre toplam</h2>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Kaynak</th>
-                {HEAD}
-              </tr>
-            </thead>
-            <tbody>
-              {SOURCE_LABELS.map(([key, label, help]) => (
-                <tr key={key}>
-                  <td title={help}>{label}</td>
-                  <CountCells row={summary.sources[key]} />
+          <div className={styles.scroll} role="region" aria-label="Kaynağa göre toplam" tabIndex={0}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Kaynak</th>
+                  {HEAD}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {SOURCE_LABELS.map(([key, label, help]) => (
+                  <tr key={key}>
+                    <td title={help}>{label}</td>
+                    <CountCells row={summary.sources[key]} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <dl className={styles.legend}>
             {SOURCE_LABELS.map(([key, label, help]) => (
               <div key={key}>
@@ -126,68 +128,74 @@ export default async function MeasurementPage() {
           {summary.campaigns.length === 0 ? (
             <p className={listStyles.empty}>Kampanya verisi yok.</p>
           ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Kampanya (kimlik ve ad)</th>
-                  {HEAD}
-                </tr>
-              </thead>
-              <tbody>
-                {summary.campaigns.map((c) => (
-                  <tr key={c.id}>
-                    <td>{campaignLabel(c.id)}</td>
-                    <CountCells row={c} />
+            <div className={styles.scroll} role="region" aria-label="Reklam kampanyaları" tabIndex={0}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Kampanya (kimlik ve ad)</th>
+                    {HEAD}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.campaigns.map((c) => (
+                    <tr key={c.id}>
+                      <td>{campaignLabel(c.id)}</td>
+                      <CountCells row={c} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
 
           <h2 className={styles.heading}>En çok iletişim kurulan sayfalar</h2>
           {summary.pages.length === 0 ? (
             <p className={listStyles.empty}>Henüz iletişim tıklaması yok.</p>
           ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Sayfa</th>
-                  <th>Telefon tıklaması</th>
-                  <th>WhatsApp tıklaması</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.pages.map((p) => (
-                  <tr key={p.path}>
-                    <td>{p.path}</td>
-                    <td>{p.phone}</td>
-                    <td>{p.whatsapp}</td>
+            <div className={styles.scroll} role="region" aria-label="En çok iletişim kurulan sayfalar" tabIndex={0}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Sayfa</th>
+                    <th>Telefon tıklaması</th>
+                    <th>WhatsApp tıklaması</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.pages.map((p) => (
+                    <tr key={p.path}>
+                      <td>{p.path}</td>
+                      <td>{p.phone}</td>
+                      <td>{p.whatsapp}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
 
           <h2 className={styles.heading}>Günlük</h2>
           {summary.days.length === 0 ? (
             <p className={listStyles.empty}>Henüz veri yok.</p>
           ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Tarih</th>
-                  {HEAD}
-                </tr>
-              </thead>
-              <tbody>
-                {summary.days.map((d) => (
-                  <tr key={d.date}>
-                    <td>{d.date}</td>
-                    <CountCells row={d} />
+            <div className={styles.scroll} role="region" aria-label="Günlük" tabIndex={0}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Tarih</th>
+                    {HEAD}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.days.map((d) => (
+                    <tr key={d.date}>
+                      <td>{d.date}</td>
+                      <CountCells row={d} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

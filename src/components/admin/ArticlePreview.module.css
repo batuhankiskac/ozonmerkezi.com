@@ -20,6 +20,7 @@
   margin-top: 0.75rem;
   color: var(--color-text-light);
   font-style: italic;
+  overflow-wrap: anywhere;
 }
 
 .prose {

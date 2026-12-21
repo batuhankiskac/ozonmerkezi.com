@@ -104,6 +104,7 @@ stay short and the details go to the owner.
 | BH-63 | `src/lib/content-collections.ts` | BND | Invisible break marks in a title pasted from Word became hyphens in the permanent address | fixed (low) | `tests/admin-flow.test.tsx` |
 | BH-64 | `src/components/admin/ArticleFields.tsx`, `AdminActionForm.tsx` | BND | A pasted text over the limit was cut and published without a word; text typed while saving was lost | fixed (medium) | `tests/admin-flow.test.tsx`, browser check |
 | BH-65 | `src/components/admin/VideoFields.tsx` | CONTRACT | The browser refused video addresses without https:// that the server accepts | fixed (low) | `tests/admin-flow.test.tsx` |
+| - | `src/app/admin/olcum`, `AdminContentList.module.css`, `ArticlePreview.module.css` | BND | Tables and very long words widened the whole page after BH-60 | fixed in the same round (side effect) | `tests/admin-flow.test.tsx` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
