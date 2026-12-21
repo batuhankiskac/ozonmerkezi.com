@@ -7,6 +7,7 @@ import {
 } from "@/lib/contact-stats";
 import { campaignLabel } from "@/lib/ads-campaigns";
 import listStyles from "@/components/admin/AdminContentList.module.css";
+import { requireAdmin } from "@/lib/auth";
 import styles from "./olcum.module.css";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,7 @@ const HEAD = (
 );
 
 export default async function MeasurementPage() {
+  await requireAdmin();
   let summary: ContactSummary | null = null;
   try {
     summary = await readContactSummary(30);

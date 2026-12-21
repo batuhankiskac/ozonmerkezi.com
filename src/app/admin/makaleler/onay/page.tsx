@@ -2,10 +2,12 @@ import Link from "next/link";
 import ApprovalActions from "@/components/admin/ApprovalActions";
 import ArticlePreview from "@/components/admin/ArticlePreview";
 import ArticleTabs from "@/components/admin/ArticleTabs";
+import { requireAdmin } from "@/lib/auth";
 import { countPending, listPendingArticles } from "@/lib/content-admin-read";
 import styles from "./onay.module.css";
 
 export default async function PendingArticlesPage() {
+  await requireAdmin();
   const [articles, pendingCount] = await Promise.all([
     listPendingArticles(),
     countPending().catch(() => null),

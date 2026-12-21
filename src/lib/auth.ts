@@ -3,11 +3,13 @@ import "server-only";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { getAdminAuth } from "./firebase-admin";
 import { SESSION_COOKIE_NAME } from "./session";
 import { isAdminToken } from "./validation";
 
-export async function getAdminSession(): Promise<DecodedIdToken | null> {
+// cache(): the layout and the page of one request share a single verification.
+export const getAdminSession = cache(async (): Promise<DecodedIdToken | null> => {
   const adminAuth = getAdminAuth();
   if (!adminAuth) return null;
 
@@ -21,8 +23,9 @@ export async function getAdminSession(): Promise<DecodedIdToken | null> {
   } catch {
     return null;
   }
-}
+});
 
+// Every admin page and server action calls this itself, before reading data.
 export async function requireAdmin(): Promise<DecodedIdToken> {
   const session = await getAdminSession();
   if (!session) redirect("/login");
