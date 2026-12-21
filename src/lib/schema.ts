@@ -64,7 +64,7 @@ type ArticleSchemaOptions = {
   imageUrl: string | null;
   createdAt: string | null;
   updatedAt: string | null;
-  // Yayındaki son değişiklik; verilmezse updatedAt kullanılır.
+  // Last change visible to the public; defaults to updatedAt.
   modifiedAt?: string | null;
   publishedAt?: string | null;
   citations?: string[];

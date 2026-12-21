@@ -51,8 +51,8 @@ function writeConsent(value: Exclude<ConsentState, null>) {
 }
 
 function subscribe(listener: () => void) {
-  // Başka sekmede verilen tercih bu sekmedeki GTM'e de iletilir. Consent update,
-  // GTM'i yükleyen yeniden render'dan önce dataLayer'a yazılmalıdır.
+  // A choice made in another tab also reaches this tab's GTM. The consent update
+  // must be in the dataLayer before the re-render that loads GTM.
   const handleStorage = (event: StorageEvent) => {
     if (
       event.key === CONSENT_STORAGE_KEY &&
@@ -170,7 +170,7 @@ export default function AnalyticsConsent() {
       <p id={DESCRIPTION_ID}>
         Site deneyimini ve reklam dönüşümlerini ölçmek için isteğe bağlı analiz
         çerezleri kullanıyoruz. Ayrıntılar ve haklarınız için{" "}
-        {/* Pencere politika sayfasının üstünde açık kalmasın. */}
+        {/* The dialog must not stay open over the policy page. */}
         <Link
           href="/gizlilik"
           prefetch={false}

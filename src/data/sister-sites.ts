@@ -45,7 +45,7 @@ export const OTHER_SITES = SISTER_SITES.filter((site) => host(site.href) !== SEL
 
 // Başlığa göre konuyla ilgili kardeş site (yoksa null).
 export function sisterSiteFor(text: string): SisterSite | null {
-  // Türkçe küçültme "SIBO"yu "sıbo" yapar; bu yüzden özgün metin de denenir.
+  // Turkish lower-casing turns "SIBO" into "sıbo", so the original text is tried too.
   const variants = [text.toLocaleLowerCase("tr"), text];
   return (
     OTHER_SITES.find((site) => variants.some((v) => site.keywords.test(v))) ?? null

@@ -4,8 +4,8 @@ import Footer from "@/components/Footer";
 import NotFoundContent from "@/components/NotFoundContent";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
 
-// Eşleşmeyen URL'ler (site) düzenine girmez; başlık, alt bilgi, çerez tercihleri
-// ve iletişim sayacı burada eklenir.
+// Unmatched URLs do not use the (site) layout, so the header, footer, cookie
+// preferences and contact counter are added here.
 export default function RootNotFound() {
   return (
     <>

@@ -1,29 +1,46 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
   type FormState,
 } from "@/app/admin/actions";
+import { useApprovalNotice } from "./ApprovalNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
 type StateWithSuccess = FormState & { success?: string };
 
 export function ApprovalActions({ id }: { id: string }) {
+  const notify = useApprovalNotice();
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
-  >(approveArticleAction, {});
+  >(async (state, formData) => {
+    const result = await approveArticleAction(state, formData);
+    notify(result.success ?? "");
+    return result;
+  }, {});
   const [rejectState, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
-  >(rejectArticleAction, {});
+  >(async (state, formData) => {
+    const result = await rejectArticleAction(state, formData);
+    notify(result.success ?? "");
+    return result;
+  }, {});
   const [rejectOpen, setRejectOpen] = useState(false);
   const busy = approving || rejecting;
   const error = approveState.error ?? rejectState.error;
-  const success = approveState.success ?? rejectState.success;
+
+  // onSubmit instead of a form action: React resets the form after an action,
+  // which would lose the typed note when rejecting fails.
+  const handleReject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => rejectForm(formData));
+  };
 
   return (
     <div className={styles.actions}>
@@ -51,7 +68,7 @@ export function ApprovalActions({ id }: { id: string }) {
       </div>
 
       {rejectOpen && (
-        <form action={rejectForm} className={styles.rejectForm}>
+        <form onSubmit={handleReject} className={styles.rejectForm}>
           <input type="hidden" name="id" value={id} />
           <label htmlFor={`note-${id}`}>Red notu (isteğe bağlı)</label>
           <textarea
@@ -76,11 +93,6 @@ export function ApprovalActions({ id }: { id: string }) {
       {error && (
         <p className={styles.error} role="alert">
           {error}
-        </p>
-      )}
-      {success && (
-        <p className={styles.success} role="status">
-          {success}
         </p>
       )}
     </div>

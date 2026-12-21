@@ -18,7 +18,7 @@ let warned = false;
 function readAdminConfig() {
   const privateKey = parsePrivateKey(process.env);
 
-  // || : env-example.txt'den boş kopyalanan değerler tanımsız sayılır.
+  // || : blank values copied from env-example.txt count as undefined.
   return {
     projectId:
       process.env.FIREBASE_PROJECT_ID ||

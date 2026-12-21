@@ -4,7 +4,7 @@ import { defaultUrlTransform } from "react-markdown";
 import { EXTERNAL_LINK, sitePath } from "@/lib/markdown-media";
 import ExternalLink from "./ExternalLink";
 
-// Makale sayfası ve admin önizlemesi aynı bağlantı kurallarını kullanır.
+// The article page and the admin preview share the same link rules.
 
 // react-markdown'ın varsayılan temizliği korunur; ek olarak tel: ve whatsapp:
 // bağlantılarına izin verilir (varsayılan olarak ayıklanırlar).

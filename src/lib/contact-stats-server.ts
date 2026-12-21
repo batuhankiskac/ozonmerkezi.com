@@ -26,7 +26,7 @@ export async function recordContactEvent(
   const db = getAdminDb();
   if (!db) return;
   const date = istanbulDate(now);
-  // Yalnız gerçek sayfalar alan adı olur; günlük belge sınırsız büyümez.
+  // Only real pages become field names, which keeps the daily document bounded.
   const includePage =
     payload.event !== "landing" && (await isPublicPath(payload.path));
   await db

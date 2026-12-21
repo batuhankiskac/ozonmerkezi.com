@@ -54,8 +54,8 @@ function assertWithinLimit(name: string, value: string, maxLength: number) {
   }
 }
 
-// Tarayıcılar form gönderirken satır sonlarını \r\n'e çevirir; textarea'nın
-// maxLength sınırı ise her satır sonunu tek karakter sayar.
+// Browsers turn line breaks into \r\n on submit, while a textarea's maxLength
+// counts each break as one character.
 export function normalizeNewlines(value: string): string {
   return value.replace(/\r\n?/g, "\n");
 }

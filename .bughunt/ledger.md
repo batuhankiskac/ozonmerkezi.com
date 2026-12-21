@@ -55,6 +55,10 @@ stay short and the details go to the owner.
 | BH-32 | `src/lib/uploads.ts` | ERR | Photos above 40 megapixels were reported as unreadable instead of too large | fixed (low) | `tests/upload-processing.test.ts` |
 | - | `src/lib/uploads.ts` | SEC, BND | Wrong type behind an image name, EXIF rotation and metadata, AVIF, file names, stored path versus URL | rejected (correct, now tested) | - |
 | - | `scripts/seed-content.mjs` | STATE | `--force` with a changed title moves the URL of an article without a stored slug | open question (documented overwrite, seed file is empty) | - |
+| BH-33 | `src/components/admin/ApprovalActions.tsx` | STATE | The typed review note was erased when rejecting an article failed | fixed (low) | `tests/approval-feedback.test.tsx`, browser check |
+| BH-34 | `src/components/admin/ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | The result message (with the publication date) was never visible, because the handled article leaves the list at once | fixed (low) | `tests/approval-feedback.test.tsx`, browser check |
+| - | `src/app/(site)/makaleler/[id]/page.tsx` | CONTRACT | The redirect from old `/makaleler/<id>` addresses drops the query string (ad click ids) | open question (reproduced; keeping it needs dynamic rendering or a proxy lookup) | - |
+| - | diff of rounds 1-8, admin flow (approve, reject, unschedule, edit, delete, create with image) | all | Run in a browser on a production build with an in-memory Firestore | rejected (no other defect) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -78,3 +82,6 @@ stay short and the details go to the owner.
 | 6 | consent, contact tracking, 404 pages, headings and landmarks in a real browser | 6 | 4 | 2 | 3 |
 | 7 | `hizmetler/[slug]`, service links, sister sites | 4 | 3 | 1 | 1 |
 | 8 | uploads with real image data, seed and migration scripts | 4 | 2 | 1 | 0 |
+| 9 | diff of rounds 1-8, complete admin flow in a browser, admin reads, metadata, related articles, sister links | 3 | 2 | 0 | 0 |
+
+Stopped after round 9: rounds 8 and 9 confirmed no medium or higher bug.

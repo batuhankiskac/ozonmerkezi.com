@@ -23,8 +23,8 @@ export interface UploadedImage {
 }
 
 async function processImage(source: Buffer): Promise<Buffer> {
-  // Yalnız başlık okunur (piksel çözülmez); sınırı aşan görsel aşağıda kendi
-  // mesajıyla reddedilir.
+  // Reads the header only (no pixels are decoded); an image above the limit is
+  // refused below with its own message.
   const metadata = await sharp(source, { limitInputPixels: false })
     .metadata()
     .catch(() => {
@@ -118,8 +118,8 @@ export async function deleteImage(
   const storage = getAdminStorage();
   if (!storage) return;
 
-  // Belge bu noktada zaten kaydedilmiş veya silinmiştir; görsel temizliğindeki
-  // hiçbir hata (bucket ayarı dahil) çağırana yansımaz.
+  // The document is already saved or deleted at this point, so no cleanup error
+  // (bucket configuration included) reaches the caller.
   try {
     const bucket = storage.bucket();
     let targetPath = imagePath || null;

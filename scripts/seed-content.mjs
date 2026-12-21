@@ -59,8 +59,7 @@ function stringList(value) {
     .filter(Boolean);
 }
 
-// src/lib/youtube.ts içindeki extractYoutubeId ile aynı kurallar; iki yer
-// değiştiğinde birlikte güncellenmelidir.
+// Same rules as extractYoutubeId in src/lib/youtube.ts; keep the two in step.
 function extractYoutubeId(input) {
   try {
     const trimmed = input.trim();

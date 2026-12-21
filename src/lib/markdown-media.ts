@@ -14,7 +14,7 @@ export function sitePath(href: string): string | null {
   try {
     const url = new URL(href);
     if (!/^https?:$/.test(url.protocol) || !SITE_HOSTS.has(url.hostname)) return null;
-    // "//host" biçiminde bir yol tarayıcıda başka siteye gider.
+    // Collapse leading slashes so that the path stays on this site.
     return `${url.pathname.replace(/^\/+/, "/")}${url.search}${url.hash}`;
   } catch {
     return null;
@@ -54,7 +54,7 @@ export function cleanCitation(value: string): string {
   const unlisted = value
     .replace(/^\s*\d{1,3}[.)]\s+/, "")
     .replace(/^\s*[-*+]\s+/, "")
-    // <https://...> otomatik bağlantısı ve adresle biten vurgu (*... https://x*).
+    // <https://...> autolinks and emphasis that ends with an address (*... https://x*).
     .replace(/<(https?:\/\/[^\s<>]+)>/gi, "$1")
     .replace(
       /(?<![\p{L}\p{N}*_\\/=])(\*\*|\*)(?=[^\s*])([^*]*?https?:\/\/[^\s*]+)\1(?![\p{L}\p{N}*])/giu,

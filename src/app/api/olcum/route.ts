@@ -20,7 +20,7 @@ function hostOf(value: string | null): string | null {
   }
 }
 
-// Gövde sınırı aşılır aşılmaz okuma bırakılır; sınır aşılırsa null döner.
+// Stops reading as soon as the body limit is passed and returns null then.
 async function readLimited(request: NextRequest): Promise<string | null> {
   const reader = request.body?.getReader();
   if (!reader) return null;

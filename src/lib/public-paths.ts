@@ -13,8 +13,8 @@ const STATIC_PATHS = new Set([
   "/gizlilik",
 ]);
 
-// Yol, sitede gerçekten var olan bir herkese açık sayfa mı? Makale listesi
-// önbellekten gelir; okunamazsa yol bilinmiyor sayılır.
+// Is this the path of an existing public page? The article list comes from the
+// cache; if it cannot be read, the path counts as unknown.
 export async function isPublicPath(path: string): Promise<boolean> {
   if (STATIC_PATHS.has(path)) return true;
   if (!path.startsWith("/makaleler/")) return false;
