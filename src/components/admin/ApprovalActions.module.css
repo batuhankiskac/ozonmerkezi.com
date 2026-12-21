@@ -77,6 +77,17 @@
   font-weight: 600;
 }
 
+/* Focused after an action; the outline would only frame the whole list. */
+.area:focus,
+.area [data-card]:focus {
+  outline: none;
+}
+
+/* Leaves room for the sticky message above. */
+.area [data-card] {
+  scroll-margin-top: 5rem;
+}
+
 .notice {
   position: sticky;
   top: 0.5rem;

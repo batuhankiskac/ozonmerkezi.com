@@ -27,8 +27,12 @@ const serviceFields = (formData: FormData) => ({
   description: requiredText(formData, "description", 20_000),
 });
 
+// Word and PDF texts carry invisible break marks. In a title they would become
+// hyphens in the permanent address.
+const withoutBreakMarks = (text: string) => text.replace(/[\u00AD\u200B\u2060\uFEFF]/g, "");
+
 const articleFields = (formData: FormData) => ({
-  title: requiredText(formData, "title", 200),
+  title: withoutBreakMarks(requiredText(formData, "title", 200)),
   summary: requiredText(formData, "summary", 600),
   content: requiredText(formData, "content", 100_000),
   citations: optionalLines(formData, "citations", 20_000),

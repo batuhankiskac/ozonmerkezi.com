@@ -98,6 +98,12 @@ stay short and the details go to the owner.
 | BH-59 | `src/app/(site)/videolar/page.tsx`, `src/lib/content.ts` | ERR | A build that could not read the videos published the page as noindex until its first renewal | fixed (low) | `tests/content-visibility.test.ts` |
 | - | `AnalyticsConsent.tsx`, `analytics.ts` | STATE | Google Tag Manager does not see the ad click id if consent is given on a later page | open question (depends on the container and the privacy notice) | - |
 | - | `/makaleler/[id]`, `/hizmetler/[slug]` | ERR | Unknown article without JavaScript shows an empty 404; badly encoded addresses return 500 | rejected (framework behaviour, no effect on visitors with JavaScript or on search) | - |
+| BH-60 | `src/app/admin/layout.module.css`, `src/components/admin/ApprovalNotice.tsx`, `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | After an approval the message was off screen and the button of another, unread article lay under the pointer: a second press approved it too (BH-34 was incomplete) | fixed (medium) | `tests/admin-flow.test.tsx`, browser check |
+| BH-61 | `src/components/admin/ApprovalNotice.tsx`, `ApprovalActions.tsx` | STATE | A repeated result was not announced and focus was lost; an old error hid the reason of the latest one; closing the review note erased it | fixed (low) | browser check |
+| BH-62 | `src/components/admin/PendingCount.tsx` (new), `src/app/admin/layout.tsx`, `ArticleTabs.tsx` | STATE | The number in the menu contradicted the one on the page | fixed (low) | browser check |
+| BH-63 | `src/lib/content-collections.ts` | BND | Invisible break marks in a title pasted from Word became hyphens in the permanent address | fixed (low) | `tests/admin-flow.test.tsx` |
+| BH-64 | `src/components/admin/ArticleFields.tsx`, `AdminActionForm.tsx` | BND | A pasted text over the limit was cut and published without a word; text typed while saving was lost | fixed (medium) | `tests/admin-flow.test.tsx`, browser check |
+| BH-65 | `src/components/admin/VideoFields.tsx` | CONTRACT | The browser refused video addresses without https:// that the server accepts | fixed (low) | `tests/admin-flow.test.tsx` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -134,3 +140,4 @@ the merged code, limited by time instead of by the stop rule.
 | 15 | public pages in a browser (separate reviewer), random schedule sequences | 6 | 5 | 1 | 3 |
 | 16 | second review of the diff since round 10, admin pages, strength of the tests | 4 | 3 | 1 | 1 |
 | 17 | login page and slow page start in a browser, HTTP level, visit measurement (separate reviewer) | 8 | 5 | 2 | 2 |
+| 18 | complete admin flows in a browser (separate reviewer) | 9 | 9 | 0 | 2 |

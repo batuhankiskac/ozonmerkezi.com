@@ -14,30 +14,35 @@ import styles from "./ApprovalActions.module.css";
 type StateWithSuccess = FormState & { success?: string };
 
 export function ApprovalActions({ id }: { id: string }) {
-  const notify = useApprovalNotice();
-  const [approveState, approveForm, approving] = useActionState<
+  const { actionsRef, notify } = useApprovalNotice<HTMLDivElement>();
+  // The error of the latest action; an older one would hide the real reason.
+  const [error, setError] = useState<string>();
+  const [, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
   >(async (state, formData) => {
     const result: StateWithSuccess = await safeAction(() =>
       approveArticleAction(state, formData),
     );
-    notify(result.success ?? "");
+    notify(result.success);
+    setError(result.error);
     return result;
   }, {});
-  const [rejectState, rejectForm, rejecting] = useActionState<
+  const [, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
   >(async (state, formData) => {
     const result: StateWithSuccess = await safeAction(() =>
       rejectArticleAction(state, formData),
     );
-    notify(result.success ?? "");
+    notify(result.success);
+    setError(result.error);
     return result;
   }, {});
   const [rejectOpen, setRejectOpen] = useState(false);
+  // Kept here because closing the form removes its fields.
+  const [note, setNote] = useState("");
   const busy = approving || rejecting;
-  const error = approveState.error ?? rejectState.error;
 
   // onSubmit instead of a form action: React resets the form after an action,
   // which would lose the typed note when rejecting fails.
@@ -48,7 +53,7 @@ export function ApprovalActions({ id }: { id: string }) {
   };
 
   return (
-    <div className={styles.actions}>
+    <div ref={actionsRef} className={styles.actions}>
       <div className={styles.row}>
         <form action={approveForm} className={styles.form}>
           <input type="hidden" name="id" value={id} />
@@ -79,6 +84,8 @@ export function ApprovalActions({ id }: { id: string }) {
           <textarea
             id={`note-${id}`}
             name="note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
             rows={3}
             maxLength={1000}
             placeholder="Neden reddedildiğini kısaca yazabilirsiniz."

@@ -33,7 +33,7 @@ export default async function ScheduleAdminPage() {
                 // offered for unscheduling like a future one.
                 const canUnschedule = dateMissing || time > now.getTime();
                 return (
-                  <li key={article.id} className={styles.item}>
+                  <li key={article.id} data-card className={styles.item}>
                     <div className={styles.info}>
                       <p className={styles.date}>
                         {dateMissing

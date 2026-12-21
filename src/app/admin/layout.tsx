@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { countPending } from "@/lib/content-admin-read";
+import PendingCount from "@/components/admin/PendingCount";
 import LogoutButton from "./LogoutButton";
 import styles from "./layout.module.css";
 
@@ -28,14 +29,7 @@ export default async function AdminLayout({
         <nav className={styles.nav} aria-label="Admin menüsü">
           <Link href="/admin/makaleler" className={styles.link}>
             Makaleler
-            {pendingCount > 0 && (
-              <span
-                className={styles.count}
-                aria-label={`${pendingCount} onay bekleyen makale`}
-              >
-                {pendingCount}
-              </span>
-            )}
+            <PendingCount count={pendingCount} />
           </Link>
           <Link href="/admin/makaleler/onay" className={styles.link}>
             Onay bekleyenler

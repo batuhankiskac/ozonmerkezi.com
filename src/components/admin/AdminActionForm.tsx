@@ -25,7 +25,8 @@ export default function AdminActionForm({
   const [clientError, setClientError] = useState<string | null>(null);
   const error = clientError ?? state.error;
   // Until the page is interactive, React would put the saved text back over what
-  // was typed, and a submit would reload the page without it.
+  // was typed, and a submit would reload the page without it. Text typed while
+  // saving would be lost too.
   const interactive = useInteractive();
 
   // Form action yerine onSubmit kullanılır; böylece hata durumunda React
@@ -45,7 +46,7 @@ export default function AdminActionForm({
 
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
-      <fieldset disabled={!interactive} className={styles.fields}>
+      <fieldset disabled={!interactive || pending} className={styles.fields}>
         {children}
       </fieldset>
       {error && (
