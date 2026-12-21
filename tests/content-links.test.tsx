@@ -9,7 +9,7 @@ import {
   cleanCitation,
   sitePath,
 } from "@/lib/markdown-media";
-import nextConfig from "../next.config";
+import { loadNextConfig } from "./load-next-config";
 
 vi.mock("server-only", () => ({}));
 
@@ -35,7 +35,7 @@ const preview = (content: string) =>
 
 describe("Markdown images and the content security policy (BH-18)", () => {
   it("every image host the renderer accepts is allowed by img-src", async () => {
-    const headers = await nextConfig.headers!();
+    const headers = await (await loadNextConfig()).headers!();
     const csp = headers
       .flatMap((entry) => entry.headers)
       .find((header) => header.key === "Content-Security-Policy")!.value;

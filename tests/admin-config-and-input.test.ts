@@ -22,6 +22,7 @@ vi.mock("firebase-admin/storage", () => ({
 import { articleCollection } from "@/lib/content-collections";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { deleteImage } from "@/lib/uploads";
+import { loadNextConfig } from "./load-next-config";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -44,7 +45,7 @@ describe("blank values copied from env-example.txt (BH-12)", () => {
 
   it("keep image hosts limited to the project's bucket in next.config", async () => {
     vi.stubEnv("FIREBASE_STORAGE_BUCKET", "");
-    const { default: config } = await import("../next.config");
+    const config = await loadNextConfig();
     const pattern = config.images?.remotePatterns?.[0] as { pathname: string };
     expect(pattern.pathname).toBe("/v0/b/demo.appspot.com/o/**");
   });
