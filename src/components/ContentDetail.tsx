@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ArrowIcon from "@/components/ArrowIcon";
 import { formatDate } from "@/lib/format";
@@ -10,13 +10,13 @@ import {
   citationParts,
   cleanCitation,
   EXTERNAL_LINK,
-  sitePath,
 } from "@/lib/markdown-media";
 import { sisterLinks } from "@/lib/sister-links";
 import { jsonLd } from "@/lib/schema";
 import buttonStyles from "@/styles/button.module.css";
 import ContactActions from "./ContactActions";
 import ExternalLink from "./ExternalLink";
+import MarkdownLink, { markdownUrlTransform } from "./MarkdownLink";
 import styles from "./ContentDetail.module.css";
 
 // data-enter gecikmesi: sıra numarası CSS'te --i olarak okunur.
@@ -40,12 +40,6 @@ interface ContentDetailProps {
   // Makale gövdesinde kardeş sitelerin konusu geçtiği yerde o siteye bağlanır.
   linkSisters?: boolean;
 }
-
-// react-markdown'ın varsayılan temizliği korunur; ek olarak tel: ve whatsapp:
-// bağlantılarına izin verilir (varsayılan olarak ayıklanırlar).
-const CONTACT_PROTOCOL = /^(tel|whatsapp):/i;
-const urlTransform = (url: string) =>
-  CONTACT_PROTOCOL.test(url) ? url : defaultUrlTransform(url);
 
 export default function ContentDetail({
   backHref,
@@ -120,7 +114,7 @@ export default function ContentDetail({
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               rehypePlugins={linkSisters ? [sisterLinks()] : []}
-              urlTransform={urlTransform}
+              urlTransform={markdownUrlTransform}
               components={{
                 // Sayfa başlığı zaten h1 olduğundan içerikteki h1'ler h2'ye indirilir.
                 h1: ({ node, ...props }) => {
@@ -138,25 +132,10 @@ export default function ContentDetail({
                       </a>
                     );
                   }
-                  const internal = href ? sitePath(href) : null;
-                  if (internal) {
-                    return (
-                      <Link href={internal} {...props}>
-                        {children}
-                      </Link>
-                    );
-                  }
-                  if (href && EXTERNAL_LINK.test(href)) {
-                    return (
-                      <ExternalLink href={href} {...props}>
-                        {children}
-                      </ExternalLink>
-                    );
-                  }
                   return (
-                    <a href={href} {...props}>
+                    <MarkdownLink href={href} {...props}>
                       {children}
-                    </a>
+                    </MarkdownLink>
                   );
                 },
                 // Görseller tembel yüklenir ve yalnız izinli Storage adreslerinden

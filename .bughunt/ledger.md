@@ -32,6 +32,12 @@ stay short and the details go to the owner.
 | BH-16 | `src/lib/schema.ts` | BND | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 Istanbul time showed the previous day | fixed (low) | `tests/publication-dates.test.tsx` |
 | BH-17 | `src/lib/schema.ts` | CONTRACT | JSON-LD citations kept list numbers and Markdown marks that the page removes | fixed (low) | `tests/publication-dates.test.tsx` |
 | - | `src/lib/publish-schedule.ts`, `src/lib/article-approval.ts` | BND, CONC | Slot at exactly 10:00, day and year rollover, concurrent approvals, invalid dates | rejected (correct and already tested) | - |
+| BH-18 | `next.config.ts` | CONTRACT | The Markdown renderer accepts `storage.googleapis.com` images but the CSP blocked them, so they appeared broken | fixed (medium) | `tests/content-links.test.tsx` |
+| BH-19 | `src/lib/markdown-media.ts` | BND | Citation addresses written as `<https://...>`, in emphasis or in curly quotes linked to a wrong address | fixed (medium) | `tests/content-links.test.tsx` |
+| BH-20 | `src/lib/markdown-media.ts` | BND | An own-domain link with a doubled slash was turned into a link to another host | fixed (low) | `tests/content-links.test.tsx` |
+| BH-21 | `src/components/admin/ArticlePreview.tsx` | CONTRACT | The approval preview dropped phone links that the published article keeps | fixed (low) | `tests/content-links.test.tsx` |
+| - | `src/lib/text.ts`, `markdown-media.ts`, `sister-links.ts`, `slug.ts` | PERF | Slow regular expressions on 20,000-character hostile input | rejected (all below 150 ms) | - |
+| - | `src/lib/schema.ts` | SEC | JSON-LD script breakout | rejected (`<` is escaped, tested) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -39,6 +45,7 @@ stay short and the details go to the owner.
 | Admin page without its own `requireAdmin()` | 11 pages | the test discovers every `page.tsx` under `src/app/admin` |
 | `process.env.X ?? fallback` with blank values | 5 | grep |
 | `updatedAt` shown as the public modification date | 3 | `effectiveModifiedAt()` |
+| Link rules duplicated between the article page and the preview | 2 | shared `src/components/MarkdownLink.tsx` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
@@ -46,3 +53,4 @@ stay short and the details go to the owner.
 | 1 | admin auth: session route, layout, pages, server actions, proxy | 1 | 1 | 0 | 1 |
 | 2 | content save/delete, slugs, uploads, Firebase config, form validation | 6 | 4 | 1 | 2 |
 | 3 | approval, scheduling, time zones, article dates in JSON-LD, metadata and sitemap | 4 | 3 | 1 | 1 |
+| 4 | Markdown, citations, media, CSP, JSON-LD escaping, admin preview | 6 | 4 | 2 | 2 |
