@@ -114,17 +114,18 @@ export async function deleteImage(
 ): Promise<void> {
   const storage = getAdminStorage();
   if (!storage) return;
-  const bucket = storage.bucket();
 
-  let targetPath = imagePath || null;
-  if (!targetPath && imageUrl) {
-    // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
-    const ref = parseDownloadUrl(imageUrl);
-    if (ref && ref.bucket === bucket.name) targetPath = ref.path;
-  }
-  if (!targetPath) return;
-
+  // Belge bu noktada zaten kaydedilmiş veya silinmiştir; görsel temizliğindeki
+  // hiçbir hata (bucket ayarı dahil) çağırana yansımaz.
   try {
+    const bucket = storage.bucket();
+    let targetPath = imagePath || null;
+    if (!targetPath && imageUrl) {
+      // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
+      const ref = parseDownloadUrl(imageUrl);
+      if (ref && ref.bucket === bucket.name) targetPath = ref.path;
+    }
+    if (!targetPath) return;
     await bucket.file(targetPath).delete({ ignoreNotFound: true });
   } catch (error) {
     console.error("Eski görsel silinemedi:", error);

@@ -38,7 +38,7 @@ const securityHeaders = [
 // Storage indirme bağlantıları yalnız projenin kendi bucket'ını kullanır.
 // Bucket build anında bilinmiyorsa geniş (eski) desen korunur.
 const storageBucket =
-  process.env.FIREBASE_STORAGE_BUCKET ??
+  process.env.FIREBASE_STORAGE_BUCKET ||
   process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
 const firebaseStoragePathname = storageBucket
   ? `/v0/b/${storageBucket}/o/**`

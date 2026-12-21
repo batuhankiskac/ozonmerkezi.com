@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { ContentCollectionConfig } from "./content-collections";
 import { getAdminDb } from "./firebase-admin";
-import { baseSlug, isValidSlug, slugify } from "./slug";
+import { isPublic } from "./article-status";
+import { toArticleSummary } from "./normalize";
+import { baseSlug, isValidSlug, slugify, slugsToFreeze } from "./slug";
 import { deleteImage, uploadImage, type UploadedImage } from "./uploads";
 import {
   assertDocumentId,
@@ -127,10 +129,25 @@ export async function deleteContent(
   try {
     const docId = assertDocumentId(id);
     const db = database();
-    const reference = db.collection(config.collection).doc(docId);
+    const collectionRef = db.collection(config.collection);
+    const reference = collectionRef.doc(docId);
     const previous = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(reference);
       if (!snapshot.exists) return null;
+      if (config.stableSlug) {
+        // Same-title articles share a base slug (x, x-2, ...). Their current
+        // addresses are stored before the owner of x disappears.
+        const all = await transaction.get(
+          collectionRef.select("title", "slug", "status", "publishAt", "createdAt"),
+        );
+        const now = new Date();
+        const published = all.docs
+          .map((document) => toArticleSummary(document.id, document.data()))
+          .filter((article) => isPublic(article, now));
+        for (const [id, slug] of slugsToFreeze(published, docId)) {
+          transaction.update(collectionRef.doc(id), { slug });
+        }
+      }
       transaction.delete(reference);
       return currentImage(snapshot.data()!);
     });

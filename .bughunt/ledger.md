@@ -22,13 +22,21 @@ stay short and the details go to the owner.
 | id | file | cat | defect (one line) | status | test / fix ref |
 |---|---|---|---|---|---|
 | BH-10 | `src/app/admin/**/page.tsx` | SEC | Admin pages did not check the session themselves | fixed (high) | `tests/admin-pages-auth.test.ts` |
+| BH-11 | `src/lib/content-admin.ts`, `src/lib/slug.ts` | STATE | Deleting an article moved every same-title article to a new URL (`x-2` became `x`, old address 404) | fixed (medium) | `tests/slug-stability.test.ts` |
+| BH-12 | `src/lib/firebase-admin.ts`, `next.config.ts`, `scripts/*.mjs` | BND | Blank env values copied from `env-example.txt` blocked the documented fallback, so uploads had no bucket | fixed (low) | `tests/admin-config-and-input.test.ts` |
+| BH-13 | `src/lib/uploads.ts` | ERR | Image cleanup could throw after the document was committed: the admin saw an error and the public cache was not refreshed | fixed (medium) | `tests/admin-config-and-input.test.ts` |
+| BH-14 | `src/lib/validation.ts`, `src/lib/article-approval.ts` | BND | Browsers send `\r\n`: multi-line text at the textarea limit was refused, review notes were cut silently | fixed (low) | `tests/admin-config-and-input.test.ts`, `tests/article-approval.test.ts` |
+| - | `src/lib/content-admin.ts` | BND | A selected zero-byte image is ignored without a message | rejected (indistinguishable from "no file" for some form encoders) | - |
+| - | `src/lib/content-admin.ts` | STATE | Image of a rejected article may be shared with its revision and be deleted with it | open question (depends on makale-studio) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
 |---|---|---|
 | Admin page without its own `requireAdmin()` | 11 pages | the test discovers every `page.tsx` under `src/app/admin` |
+| `process.env.X ?? fallback` with blank values | 5 | grep |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
 |---|---|---|---|---|---|
 | 1 | admin auth: session route, layout, pages, server actions, proxy | 1 | 1 | 0 | 1 |
+| 2 | content save/delete, slugs, uploads, Firebase config, form validation | 6 | 4 | 1 | 2 |

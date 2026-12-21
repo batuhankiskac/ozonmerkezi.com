@@ -64,15 +64,32 @@ export function baseSlug(article: {
   return slugify(article.title) || article.id.toLowerCase();
 }
 
+type SluggedArticle = {
+  id: string;
+  title: string;
+  slug?: string | null;
+  createdAt: string | null;
+  publishAt?: string | null;
+};
+
+// id -> slug that must be stored so the remaining articles keep their current
+// address once `removedId` is gone (an article at x-2 must not move to x).
+export function slugsToFreeze(
+  articles: readonly SluggedArticle[],
+  removedId: string,
+): Map<string, string> {
+  const before = assignSlugs(articles);
+  const after = assignSlugs(articles.filter((article) => article.id !== removedId));
+  return new Map(
+    [...after.keys()]
+      .filter((id) => after.get(id) !== before.get(id))
+      .map((id) => [id, before.get(id)!]),
+  );
+}
+
 // id -> unique slug for the given articles.
 export function assignSlugs(
-  articles: readonly {
-    id: string;
-    title: string;
-    slug?: string | null;
-    createdAt: string | null;
-    publishAt?: string | null;
-  }[],
+  articles: readonly SluggedArticle[],
 ): Map<string, string> {
   const since = (a: { createdAt: string | null; publishAt?: string | null }) =>
     a.publishAt ?? a.createdAt ?? "\uffff";
