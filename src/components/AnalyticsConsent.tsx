@@ -217,6 +217,7 @@ export default function AnalyticsConsent() {
         ) : (
           <aside
             className={styles.banner}
+            style={{ viewTransitionName: "consent" }}
             aria-labelledby={TITLE_ID}
             aria-describedby={DESCRIPTION_ID}
           >

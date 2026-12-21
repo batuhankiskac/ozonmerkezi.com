@@ -11,7 +11,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/diyabetik-ayakta-ozon",
     title: "Diyabetik ayakta ozon uygulaması",
-    pattern: /\bdiyabetik ayak|\bayak yara/,
+    pattern: /\bdiyabetik (?:ayak|yara(?![rt]))|\bayak yara/,
   },
   {
     href: "/hizmetler/koroner-arter-hastaliginda-ozon",

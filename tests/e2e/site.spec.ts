@@ -409,6 +409,17 @@ test("bulunulan adrese giden bağlantı sayfayı yeniden kaydırır", async ({ p
   await methods.click();
   await expect.poll(() => scrollY(page)).toBeGreaterThan(300);
 
+  // The repeated click must not leave a scroll target behind for the next page.
+  await openMenuOnMobile(page, isMobile);
+  await page
+    .getByRole("navigation", { name: "Ana menü" })
+    .getByRole("link", { name: "Hizmetler", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/hizmetler$/);
+  await page.waitForTimeout(500);
+  expect(await scrollY(page)).toBe(0);
+  await page.goto("/#yontemler");
+
   // The logo leads to the top of the home page, with and without a hash.
   const logo = page.getByRole("banner").getByRole("link", { name: /Muharrem/ });
   await logo.click();
@@ -467,7 +478,10 @@ test("sayfa geçişinde üst çubuk ve arama çubuğu içeriğin üstünde kalı
   isMobile,
 }) => {
   await page.goto("/hizmetler");
-  await page.locator('main a[href="/hizmetler/rektal-ozon"]').first().click();
+  await expect(page.getByRole("button", { name: "Reddet" })).toBeVisible();
+  await page.locator('main a[href="/hizmetler/rektal-ozon"]').first().evaluate((link) =>
+    (link as HTMLElement).click(),
+  );
   const groups = () =>
     page.evaluate(() =>
       document
@@ -476,6 +490,7 @@ test("sayfa geçişinde üst çubuk ve arama çubuğu içeriğin üstünde kalı
         .join(" "),
     );
   await expect.poll(groups, { intervals: [20] }).toContain("group(site-header)");
+  await expect.poll(groups, { intervals: [20] }).toContain("group(consent)");
   // No cross-fade: that would show the clinic name twice.
   expect(await groups()).not.toContain("old(site-header)");
   if (isMobile) await expect.poll(groups, { intervals: [20] }).toContain("group(mobile-bar)");

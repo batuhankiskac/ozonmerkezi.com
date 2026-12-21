@@ -99,6 +99,15 @@ beforeEach(() => {
 });
 
 describe("saveContent (oluşturma)", () => {
+  // Browsers send an empty, nameless file when no image is chosen.
+  it("seçilmemiş görseli yüklemeye çalışmaz", async () => {
+    const empty = new File([], "", { type: "application/octet-stream" });
+    await expect(
+      saveContent(articleCollection, null, form(articleFields, empty)),
+    ).rejects.toThrow("NEXT_REDIRECT:/admin/makaleler");
+    expect(mocks.uploadImage).not.toHaveBeenCalled();
+  });
+
   it("görselsiz yeni makaleyi kaydeder, etiketi günceller ve listeye yönlendirir", async () => {
     await expect(
       saveContent(articleCollection, null, form(articleFields)),

@@ -243,14 +243,16 @@ p {
 
 /* The bars are layers of their own, so the page is not painted over them, and
    they do not cross-fade between two copies of the same text. The names are set
-   inline in Header and MobileCtaBar: CSS Modules would rename them. */
+   inline in the components: CSS Modules would rename them. */
 ::view-transition-old(site-header),
-::view-transition-old(mobile-bar) {
+::view-transition-old(mobile-bar),
+::view-transition-old(consent) {
   display: none;
 }
 
 ::view-transition-new(site-header),
-::view-transition-new(mobile-bar) {
+::view-transition-new(mobile-bar),
+::view-transition-new(consent) {
   animation: none;
 }
 

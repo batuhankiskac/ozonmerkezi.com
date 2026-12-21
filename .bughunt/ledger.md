@@ -86,6 +86,11 @@ stay short and the details go to the owner.
 | BH-50 | `AnalyticsConsent.module.css`, `Header.module.css` | BND | On low screens the cookie dialog ran off the top, and menu rows scrolled over the logo | fixed (low) | `tests/e2e/site.spec.ts` |
 | BH-51 | `Header.module.css`, `MobileCtaBar.module.css`, `globals.css` | STATE | During page changes the text was painted over the header and the call bar | fixed (low) | `tests/e2e/site.spec.ts` |
 | - | `src/lib/publish-schedule.ts`, `slug.ts`, `article-status.ts` | STATE | 16,000 random approve, withdraw and publish steps: day collisions, moved addresses, dates | rejected (consistent) | - |
+| BH-52 | `src/components/SamePageLinkScroll.tsx` | STATE | After a repeated click on a section link the next page opened scrolled down (Next keeps the hash; BH-47 covered only half) | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-53 | `src/components/AnalyticsConsent.tsx`, `src/app/globals.css` | STATE | Page changes also painted text over the first-visit cookie card (missed in BH-51) | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-54 | `src/data/service-links.ts` | CONTRACT | "Diyabetik yara" titles went to the general diabetes page (side effect of BH-44) | fixed (low) | `tests/review-findings.test.tsx` |
+| - | `src/components/admin/*`, admin pages at 320 to 1280 px, browser in another time zone | BND | Long texts, wide tables, dates | rejected (only an unbroken 160-character word in a summary overflows) | - |
+| - | `content.ts`, `content-admin.ts`, `slug.ts`, `article-approval.ts`, `auth.ts`, `proxy.ts` and 5 more | - | 115 deliberate small code errors: 22 not noticed by the tests, most without effect | tests added for 3 behaviours; the code was correct | `tests/content-visibility.test.ts`, `tests/content-admin.test.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -120,3 +125,4 @@ the merged code, limited by time instead of by the stop rule.
 | 13 | public pages: print, keyboard, screen reader audit, mobile, no JavaScript | 2 | 1 | 1 | 1 |
 | 14 | server side (separate reviewer), database outage on public pages, admin navigation in a browser | 8 | 4 | 2 | 2 |
 | 15 | public pages in a browser (separate reviewer), random schedule sequences | 6 | 5 | 1 | 3 |
+| 16 | second review of the diff since round 10, admin pages, strength of the tests | 4 | 3 | 1 | 1 |

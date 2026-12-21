@@ -56,6 +56,8 @@ it.each([
   ["Bel fıtığında ozon tedavisi", ["omuz ağrısı"], "agri-tedavisinde-ozon"],
   ["Majör ozon tedavisi nedir?", ["kalp damar", "ağrı"], "major-ozon-tedavisi"],
   ["Sık sorulan sorular", ["rektal ozon"], "rektal-ozon"],
+  ["Diyabetik Yaralarda Ozon Tedavisi", ["diyabetik ayak ozon"], "diyabetik-ayakta-ozon"],
+  ["Diyabet ve ozon", ["diyabetik ayak"], "diyabette-ozon"],
 ])("BH-44: '%s' follows its title before its keywords", (title, keywords, slug) => {
   expect(serviceLinkFor({ title, keywords }).href).toBe(`/hizmetler/${slug}`);
 });

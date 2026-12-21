@@ -18,6 +18,10 @@ export default function SamePageLinkScroll() {
       if (to.origin !== location.origin || to.pathname !== location.pathname) return;
       if (to.search !== location.search || (to.hash && to.hash !== location.hash)) return;
 
+      // Next would keep the hash of a navigation that changes nothing and scroll
+      // the following page to it. The link's own onClick still runs.
+      if (to.hash === location.hash) event.preventDefault();
+
       // After the click handlers, which close the mobile menu.
       requestAnimationFrame(() => {
         if (to.hash) document.getElementById(decodeURIComponent(to.hash.slice(1)))?.scrollIntoView();
