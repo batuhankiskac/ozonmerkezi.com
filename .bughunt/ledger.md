@@ -38,6 +38,9 @@ stay short and the details go to the owner.
 | BH-21 | `src/components/admin/ArticlePreview.tsx` | CONTRACT | The approval preview dropped phone links that the published article keeps | fixed (low) | `tests/content-links.test.tsx` |
 | - | `src/lib/text.ts`, `markdown-media.ts`, `sister-links.ts`, `slug.ts` | PERF | Slow regular expressions on 20,000-character hostile input | rejected (all below 150 ms) | - |
 | - | `src/lib/schema.ts` | SEC | JSON-LD script breakout | rejected (`<` is escaped, tested) | - |
+| BH-22 | `src/lib/contact-stats-server.ts`, `src/lib/public-paths.ts` | RES | The contact counter stored any page name it was sent, so the daily document could grow without limit; a trailing slash also split one page in two | fixed (medium) | `tests/contact-endpoint.test.ts` |
+| BH-23 | `src/app/api/olcum/route.ts` | RES | Oversized bodies were read completely before being refused | fixed (low) | `tests/contact-endpoint.test.ts` |
+| - | `src/lib/contact-stats.ts` | BND | Istanbul day at UTC midnight, malformed payloads, corrupt stored source | rejected (handled) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -46,6 +49,7 @@ stay short and the details go to the owner.
 | `process.env.X ?? fallback` with blank values | 5 | grep |
 | `updatedAt` shown as the public modification date | 3 | `effectiveModifiedAt()` |
 | Link rules duplicated between the article page and the preview | 2 | shared `src/components/MarkdownLink.tsx` |
+| Request data used as Firestore field names | 1 (pages) | `isPublicPath()` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
@@ -54,3 +58,4 @@ stay short and the details go to the owner.
 | 2 | content save/delete, slugs, uploads, Firebase config, form validation | 6 | 4 | 1 | 2 |
 | 3 | approval, scheduling, time zones, article dates in JSON-LD, metadata and sitemap | 4 | 3 | 1 | 1 |
 | 4 | Markdown, citations, media, CSP, JSON-LD escaping, admin preview | 6 | 4 | 2 | 2 |
+| 5 | contact counter: endpoint, storage, summary, client beacon | 3 | 2 | 1 | 1 |

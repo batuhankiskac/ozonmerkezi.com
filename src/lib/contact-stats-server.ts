@@ -2,6 +2,7 @@ import "server-only";
 
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "./firebase-admin";
+import { isPublicPath } from "./public-paths";
 import { SITE_URL } from "./site";
 import {
   buildIncrementData,
@@ -25,12 +26,16 @@ export async function recordContactEvent(
   const db = getAdminDb();
   if (!db) return;
   const date = istanbulDate(now);
+  // Yalnız gerçek sayfalar alan adı olur; günlük belge sınırsız büyümez.
+  const includePage =
+    payload.event !== "landing" && (await isPublicPath(payload.path));
   await db
     .collection(COLLECTION)
     .doc(docId(date))
-    .set(buildIncrementData(payload, date, FieldValue.increment(1)), {
-      merge: true,
-    });
+    .set(
+      buildIncrementData(payload, date, FieldValue.increment(1), includePage),
+      { merge: true },
+    );
 }
 
 export async function readContactSummary(days = 30): Promise<ContactSummary> {
