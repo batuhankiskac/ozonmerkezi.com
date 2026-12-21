@@ -353,3 +353,36 @@ test("başka sekmede verilen izin GTM'den önce iletilir", async ({ page, contex
     );
   await expect.poll(order).toEqual(["consent:update", "gtm.js"]);
 });
+
+// BH-42: sections below the first screen were still transparent on paper, and
+// the fixed bars covered the text of every sheet.
+test("yazdırılan sayfa tüm içeriği gösterir", async ({ page }) => {
+  for (const path of ["/", "/hizmetler/major-ozon-tedavisi", "/iletisim"]) {
+    await page.emulateMedia({ media: "screen" });
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Reddet" })).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    const hidden = await page.locator("[data-reveal]").evaluateAll(
+      (elements) =>
+        elements.filter((element) => {
+          const style = getComputedStyle(element);
+          return style.opacity !== "1" || style.clipPath !== "none";
+        }).length,
+    );
+    expect(hidden, path).toBe(0);
+    const covering = await page.locator("body *").evaluateAll(
+      (elements) =>
+        elements
+          .filter((element) => {
+            const style = getComputedStyle(element);
+            return (
+              style.position === "fixed" &&
+              style.visibility === "visible" &&
+              element.getClientRects().length > 0
+            );
+          })
+          .map((element) => element.className),
+    );
+    expect(covering, path).toEqual([]);
+  }
+});

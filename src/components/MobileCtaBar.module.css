@@ -51,3 +51,10 @@
     backdrop-filter: saturate(1.4) blur(14px);
   }
 }
+
+/* Fixed elements repeat on every sheet and cover the text. */
+@media print {
+  .bar {
+    display: none;
+  }
+}

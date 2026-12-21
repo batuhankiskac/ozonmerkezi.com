@@ -68,6 +68,10 @@ stay short and the details go to the owner.
 | BH-41 | `src/lib/content-admin.ts` | STATE | Deleting an article, or replacing its cover, deleted an image file that another article still used | fixed (medium) | `tests/content-admin.test.ts`, browser check |
 | - | `src/lib/content-admin.ts` | CONC | Two tabs editing the same article: the later save silently wins | open question (a conflict check would also refuse saves after an approval in another tab) | - |
 | - | admin flow in two tabs, slow and failing backend | CONC, ERR | Double click, Enter while saving, approving twice, saving a deleted article, retry after a read failure | rejected (correct) | - |
+| - | `src/lib/markdown-media.ts`, `text.ts`, `slug.ts`, `metadata.ts`, `sister-links.ts`, `ContentDetail`, `ArticlePreview` | BND | 20,000 random texts through every parser, 1,500 through the rendered pages | rejected (no crash, unsafe link or lost text; only artificial input gave odd results) | - |
+| - | `src/lib/content.ts`, `src/app/sitemap.ts` | STATE | An article reaching `publishAt` while pages are cached | rejected (sitemap at once, pages after the documented window) | - |
+| BH-42 | `src/app/globals.css`, `AnalyticsConsent`, `MobileCtaBar`, `(site)/layout.module.css` | STATE | Printed pages missed every section below the first screen (almost the whole home page, references of articles), and fixed bars covered the text | fixed (medium) | `tests/e2e/site.spec.ts` |
+| - | public pages at 320, 390 and 1280 px | CONTRACT | axe audit, horizontal overflow, keyboard order, menu and dialog focus, pages without JavaScript | rejected (only a decorative footer word and Markdown task lists were reported) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -98,3 +102,5 @@ the merged code, limited by time instead of by the stop rule.
 | 9 | diff of rounds 1-8, complete admin flow in a browser, admin reads, metadata, related articles, sister links | 3 | 2 | 0 | 0 |
 | 10 | complete diff of pull request 1 (separate reviewer), admin forms with expired session, dropped connection and failing backend | 6 | 6 | 0 | 1 |
 | 11 | shared images, admin flow in two tabs with a slow or failing backend | 3 | 1 | 1 | 1 |
+| 12 | random input for all parsers, contact summary, publication time against the page cache | 2 | 0 | 2 | 0 |
+| 13 | public pages: print, keyboard, screen reader audit, mobile, no JavaScript | 2 | 1 | 1 | 1 |

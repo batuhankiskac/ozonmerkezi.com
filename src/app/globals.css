@@ -271,3 +271,17 @@ p {
     animation: none !important;
   }
 }
+
+/* Sections that MotionObserver still holds back must be readable on paper.
+   !important wins over the running animation. */
+@media print {
+  [data-enter] {
+    animation: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

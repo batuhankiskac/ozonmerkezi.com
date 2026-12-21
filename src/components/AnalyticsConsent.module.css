@@ -139,3 +139,10 @@
     font-size: 0.875rem;
   }
 }
+
+/* Fixed elements repeat on every sheet and cover the text. */
+@media print {
+  .banner {
+    display: none;
+  }
+}
