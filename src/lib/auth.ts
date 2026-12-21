@@ -25,7 +25,8 @@ export const getAdminSession = cache(async (): Promise<DecodedIdToken | null> =>
   }
 });
 
-// Every admin page and server action calls this itself, before reading data.
+// Every admin page calls this itself, before reading data. Server actions check
+// getAdminSession() instead, so that an open form is not lost.
 export async function requireAdmin(): Promise<DecodedIdToken> {
   const session = await getAdminSession();
   if (!session) redirect("/login");

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { unscheduleArticleAction, type FormState } from "@/app/admin/actions";
 import { useApprovalNotice } from "./ApprovalNotice";
+import { safeAction } from "./safe-action";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -14,7 +15,9 @@ export function UnscheduleForm({ id }: { id: string }) {
     StateWithSuccess,
     FormData
   >(async (previous, formData) => {
-    const result = await unscheduleArticleAction(previous, formData);
+    const result: StateWithSuccess = await safeAction(() =>
+      unscheduleArticleAction(previous, formData),
+    );
     notify(result.success ?? "");
     return result;
   }, {});

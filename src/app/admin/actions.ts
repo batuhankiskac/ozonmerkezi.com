@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 import {
   approveArticle,
   rejectArticle,
@@ -22,43 +22,61 @@ import {
 
 export type { FormState };
 
+// The open form must survive an expired session, so actions answer with a
+// message instead of redirecting to the login page.
+async function sessionError(): Promise<FormState | null> {
+  if (await getAdminSession()) return null;
+  return {
+    error:
+      "Oturumunuz sona erdi. Yazdıklarınız duruyor: başka bir sekmede yeniden giriş yapın, sonra bu sayfada tekrar deneyin.",
+  };
+}
+
 export async function createService(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(serviceCollection, null, formData);
 }
 
 export async function updateService(id: string, _state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(serviceCollection, id, formData);
 }
 
 export async function deleteService(id: string): Promise<FormState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return deleteContent(serviceCollection, id);
 }
 
 export async function createArticle(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(articleCollection, null, formData);
 }
 
 export async function updateArticle(id: string, _state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(articleCollection, id, formData);
 }
 
 export async function deleteArticle(id: string): Promise<FormState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return deleteContent(articleCollection, id);
 }
 
 export async function createVideo(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(videoCollection, null, formData);
 }
 
 export async function deleteVideo(id: string): Promise<FormState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return deleteContent(videoCollection, id);
 }
 
@@ -78,7 +96,8 @@ export async function approveArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   try {
     const { publishAt } = await approveArticle(formId(formData));
     updateTag("articles");
@@ -94,7 +113,8 @@ export async function rejectArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   try {
     const note = formData.get("note");
     await rejectArticle(formId(formData), typeof note === "string" ? note : "");
@@ -109,7 +129,8 @@ export async function unscheduleArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   try {
     await unscheduleArticle(formId(formData));
     updateTag("articles");

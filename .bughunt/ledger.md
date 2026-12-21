@@ -59,6 +59,12 @@ stay short and the details go to the owner.
 | BH-34 | `src/components/admin/ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | The result message (with the publication date) was never visible, because the handled article leaves the list at once | fixed (low) | `tests/approval-feedback.test.tsx`, browser check |
 | - | `src/app/(site)/makaleler/[id]/page.tsx` | CONTRACT | The redirect from old `/makaleler/<id>` addresses drops the query string (ad click ids) | open question (reproduced; keeping it needs dynamic rendering or a proxy lookup) | - |
 | - | diff of rounds 1-8, admin flow (approve, reject, unschedule, edit, delete, create with image) | all | Run in a browser on a production build with an in-memory Firestore | rejected (no other defect) | - |
+| BH-35 | `src/app/admin/actions.ts`, `src/proxy.ts`, `src/components/admin/**` | ERR | Text typed into an admin form was lost when the session had expired or the connection dropped while saving | fixed (medium) | `tests/admin-form-loss.test.ts`, browser check |
+| BH-36 | `src/lib/slug.ts` | BND | The address fix BH-11 did not hold for titles of 79-80 slug characters: the stored `-2` address was refused as too long | fixed (low) | `tests/fix-side-effects.test.tsx` |
+| BH-37 | `src/lib/slug.ts` | STATE | BH-11 did not hold either when another article is stored as `x-2` | fixed (low) | `tests/fix-side-effects.test.tsx` |
+| BH-38 | `src/data/service-links.ts` | BND | The fix BH-28 also excluded "ekleme" (to the joint) | fixed (low) | `tests/fix-side-effects.test.tsx` |
+| BH-39 | `src/components/admin/ArticlePreview.tsx` | STATE | Since BH-21, own-site links in the approval preview replaced the page and a typed review note | fixed (low) | `tests/fix-side-effects.test.tsx` |
+| BH-40 | `src/app/admin/not-found.tsx` | STATE | Since BH-24, a missing record in the admin panel used the public 404 page with analytics | fixed (low) | `tests/fix-side-effects.test.tsx` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -70,8 +76,12 @@ stay short and the details go to the owner.
 | Request data used as Firestore field names | 1 (pages) | `isPublicPath()` |
 | Static page that depends on an optional Firestore read | 1 | - |
 | Parser rules copied into `scripts/` | 1 (YouTube ids) | script tests run the real file with `--dry-run` |
+| Unhandled rejection of a server action call | 5 forms | `safeAction()` |
 
 ## Yield
+Rounds 1 to 9 were merged with pull request 1. Rounds from 10 on are a second hunt on
+the merged code, limited by time instead of by the stop rule.
+
 | round | units | findings | confirmed | rejected | medium or higher |
 |---|---|---|---|---|---|
 | 1 | admin auth: session route, layout, pages, server actions, proxy | 1 | 1 | 0 | 1 |
@@ -83,5 +93,4 @@ stay short and the details go to the owner.
 | 7 | `hizmetler/[slug]`, service links, sister sites | 4 | 3 | 1 | 1 |
 | 8 | uploads with real image data, seed and migration scripts | 4 | 2 | 1 | 0 |
 | 9 | diff of rounds 1-8, complete admin flow in a browser, admin reads, metadata, related articles, sister links | 3 | 2 | 0 | 0 |
-
-Stopped after round 9: rounds 8 and 9 confirmed no medium or higher bug.
+| 10 | complete diff of pull request 1 (separate reviewer), admin forms with expired session, dropped connection and failing backend | 6 | 6 | 0 | 1 |

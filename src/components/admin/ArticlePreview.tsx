@@ -46,7 +46,14 @@ export function ArticlePreview({ article }: { article: Article }) {
             },
             a: ({ node, ...props }) => {
               void node;
-              return <MarkdownLink {...props} />;
+              // A typed review note is lost if a link replaces this page.
+              const opensPage = /^(?:https?:|\/)/i.test(props.href ?? "");
+              return (
+                <MarkdownLink
+                  {...props}
+                  target={opensPage ? "_blank" : undefined}
+                />
+              );
             },
             img: ({ node, src, alt }) => {
               void node;

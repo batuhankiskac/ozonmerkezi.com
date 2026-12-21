@@ -7,6 +7,7 @@ import {
   type FormState,
 } from "@/app/admin/actions";
 import { useApprovalNotice } from "./ApprovalNotice";
+import { safeAction } from "./safe-action";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -18,7 +19,9 @@ export function ApprovalActions({ id }: { id: string }) {
     StateWithSuccess,
     FormData
   >(async (state, formData) => {
-    const result = await approveArticleAction(state, formData);
+    const result: StateWithSuccess = await safeAction(() =>
+      approveArticleAction(state, formData),
+    );
     notify(result.success ?? "");
     return result;
   }, {});
@@ -26,7 +29,9 @@ export function ApprovalActions({ id }: { id: string }) {
     StateWithSuccess,
     FormData
   >(async (state, formData) => {
-    const result = await rejectArticleAction(state, formData);
+    const result: StateWithSuccess = await safeAction(() =>
+      rejectArticleAction(state, formData),
+    );
     notify(result.success ?? "");
     return result;
   }, {});
