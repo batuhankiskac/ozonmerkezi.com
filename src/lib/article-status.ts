@@ -54,3 +54,15 @@ export function effectivePublishedAt(a: {
 }): string | null {
   return a.publishAt ?? a.createdAt;
 }
+
+// Last change visible to the public. Approving an article updates `updatedAt`
+// days before the scheduled publication, so the later of the two wins.
+export function effectiveModifiedAt(a: {
+  updatedAt: string | null;
+  publishAt?: string | null;
+  createdAt: string | null;
+}): string | null {
+  const published = effectivePublishedAt(a);
+  if (!a.updatedAt || !published) return a.updatedAt ?? published;
+  return a.updatedAt > published ? a.updatedAt : published;
+}

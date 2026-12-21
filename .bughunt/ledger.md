@@ -28,15 +28,21 @@ stay short and the details go to the owner.
 | BH-14 | `src/lib/validation.ts`, `src/lib/article-approval.ts` | BND | Browsers send `\r\n`: multi-line text at the textarea limit was refused, review notes were cut silently | fixed (low) | `tests/admin-config-and-input.test.ts`, `tests/article-approval.test.ts` |
 | - | `src/lib/content-admin.ts` | BND | A selected zero-byte image is ignored without a message | rejected (indistinguishable from "no file" for some form encoders) | - |
 | - | `src/lib/content-admin.ts` | STATE | Image of a rejected article may be shared with its revision and be deleted with it | open question (depends on makale-studio) | - |
+| BH-15 | `src/lib/schema.ts`, `makaleler/[id]/page.tsx`, `src/app/sitemap.ts` | CONTRACT | Scheduled articles were published with a modification date (approval) earlier than the publication date in JSON-LD, Open Graph and the sitemap | fixed (medium) | `tests/publication-dates.test.tsx` |
+| BH-16 | `src/lib/schema.ts` | BND | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 Istanbul time showed the previous day | fixed (low) | `tests/publication-dates.test.tsx` |
+| BH-17 | `src/lib/schema.ts` | CONTRACT | JSON-LD citations kept list numbers and Markdown marks that the page removes | fixed (low) | `tests/publication-dates.test.tsx` |
+| - | `src/lib/publish-schedule.ts`, `src/lib/article-approval.ts` | BND, CONC | Slot at exactly 10:00, day and year rollover, concurrent approvals, invalid dates | rejected (correct and already tested) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
 |---|---|---|
 | Admin page without its own `requireAdmin()` | 11 pages | the test discovers every `page.tsx` under `src/app/admin` |
 | `process.env.X ?? fallback` with blank values | 5 | grep |
+| `updatedAt` shown as the public modification date | 3 | `effectiveModifiedAt()` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
 |---|---|---|---|---|---|
 | 1 | admin auth: session route, layout, pages, server actions, proxy | 1 | 1 | 0 | 1 |
 | 2 | content save/delete, slugs, uploads, Firebase config, form validation | 6 | 4 | 1 | 2 |
+| 3 | approval, scheduling, time zones, article dates in JSON-LD, metadata and sitemap | 4 | 3 | 1 | 1 |
