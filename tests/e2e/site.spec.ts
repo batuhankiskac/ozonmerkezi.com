@@ -475,6 +475,8 @@ test("sayfa geçişinde üst çubuk ve arama çubuğu içeriğin üstünde kalı
         .map((animation) => (animation.effect as KeyframeEffect).pseudoElement ?? "")
         .join(" "),
     );
-  await expect.poll(groups, { intervals: [20] }).toContain("site-header");
-  if (isMobile) await expect.poll(groups, { intervals: [20] }).toContain("mobile-bar");
+  await expect.poll(groups, { intervals: [20] }).toContain("group(site-header)");
+  // No cross-fade: that would show the clinic name twice.
+  expect(await groups()).not.toContain("old(site-header)");
+  if (isMobile) await expect.poll(groups, { intervals: [20] }).toContain("group(mobile-bar)");
 });

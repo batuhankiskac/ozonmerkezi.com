@@ -3,8 +3,6 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  /* Own layer in page transitions, so the page is not painted over it. */
-  view-transition-name: site-header;
   --bar-h: var(--header-h);
   height: var(--bar-h);
   border-bottom: 1px solid transparent;

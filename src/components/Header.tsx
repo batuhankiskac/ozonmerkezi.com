@@ -99,7 +99,11 @@ export default function Header() {
   }, [isMenuOpen, closeMenu]);
 
   return (
-    <header ref={headerRef} className={styles.header}>
+    <header
+      ref={headerRef}
+      className={styles.header}
+      style={{ viewTransitionName: "site-header" }}
+    >
       <div className={styles.inner}>
         <Link
           href="/"

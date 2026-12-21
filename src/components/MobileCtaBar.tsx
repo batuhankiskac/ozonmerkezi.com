@@ -10,7 +10,7 @@ type MobileCtaBarProps = {
 // Masaüstünde gizlidir (header'daki buton yeterli).
 export default function MobileCtaBar({ tel, whatsapp }: MobileCtaBarProps) {
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} style={{ viewTransitionName: "mobile-bar" }}>
       <a href={`tel:${tel}`} className={styles.call} aria-label="Hemen ara">
         <svg
           viewBox="0 0 24 24"
