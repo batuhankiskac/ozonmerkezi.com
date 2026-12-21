@@ -32,7 +32,7 @@ test("public içerik sayfaları yükleniyor metnine bağımlı değil", async ({
 });
 
 test("kaldırılan ve eski rotalar 404 döner", async ({ request }) => {
-  for (const path of ["/hizmetler", "/hakkinda", "/faydalar", "/index.html"]) {
+  for (const path of ["/hizmetler/olmayan-hizmet", "/hakkinda", "/faydalar", "/index.html"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(404);
   }
@@ -314,4 +314,42 @@ test("admin login, hizmet CRUD ve logout akışı", async ({ page }, testInfo) =
 
   await page.getByRole("button", { name: "Çıkış Yap" }).click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+// BH-24: unmatched URLs use the root 404 page, outside the (site) layout.
+test("eşleşmeyen adresin 404 sayfasında çerez tercihleri açılır", async ({ page }) => {
+  const response = await page.goto("/olmayan-sayfa");
+  expect(response?.status()).toBe(404);
+  await page.getByRole("button", { name: "Reddet" }).click();
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+// BH-25
+test("çerez penceresindeki politika bağlantısı pencereyi kapatır", async ({ page }) => {
+  await page.goto("/iletisim");
+  await page.getByRole("button", { name: "Reddet" }).click();
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  await page.getByRole("dialog").getByRole("link").click();
+  await expect(page).toHaveURL(/\/gizlilik$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+// BH-26: GTM must see the granted consent before its own start event.
+test("başka sekmede verilen izin GTM'den önce iletilir", async ({ page, context }) => {
+  await context.route(/googletagmanager\.com/, (route) => route.abort());
+  await page.goto("/");
+  const other = await context.newPage();
+  await other.goto("/iletisim");
+  await other.getByRole("button", { name: "Kabul Et" }).click();
+  const order = () =>
+    page.evaluate(() =>
+      (window.dataLayer ?? [])
+        .map((entry) => {
+          const item = entry as { event?: string; 0?: string; 1?: string };
+          return item.event ?? `${item[0]}:${item[1]}`;
+        })
+        .filter((name) => name === "gtm.js" || name === "consent:update"),
+    );
+  await expect.poll(order).toEqual(["consent:update", "gtm.js"]);
 });

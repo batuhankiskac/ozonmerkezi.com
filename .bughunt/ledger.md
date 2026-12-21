@@ -41,6 +41,12 @@ stay short and the details go to the owner.
 | BH-22 | `src/lib/contact-stats-server.ts`, `src/lib/public-paths.ts` | RES | The contact counter stored any page name it was sent, so the daily document could grow without limit; a trailing slash also split one page in two | fixed (medium) | `tests/contact-endpoint.test.ts` |
 | BH-23 | `src/app/api/olcum/route.ts` | RES | Oversized bodies were read completely before being refused | fixed (low) | `tests/contact-endpoint.test.ts` |
 | - | `src/lib/contact-stats.ts` | BND | Istanbul day at UTC midnight, malformed payloads, corrupt stored source | rejected (handled) | - |
+| BH-24 | `src/app/not-found.tsx` | STATE | On 404 pages of unmatched URLs the cookie preferences button did nothing and contact clicks were not counted | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-25 | `src/components/AnalyticsConsent.tsx` | STATE | The cookie dialog stayed open over the policy page after following its own link | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-26 | `src/components/AnalyticsConsent.tsx` | STATE | Consent given in another tab started GTM before the consent update, so the first tags ran as denied | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-27 | `tests/e2e/site.spec.ts` | CONTRACT | The e2e suite still expected `/hizmetler` to return 404 | fixed (test only) | `tests/e2e/site.spec.ts` |
+| - | `src/app/not-found.tsx` | CONTRACT | 404 pages carry both `noindex` and `index, follow` | rejected (search engines apply the stricter rule, status is 404) | - |
+| - | `src/lib/analytics.ts` | STATE | GTM loading without or after withdrawn consent | rejected (browser check: never loaded before consent or after a reload) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -59,3 +65,4 @@ stay short and the details go to the owner.
 | 3 | approval, scheduling, time zones, article dates in JSON-LD, metadata and sitemap | 4 | 3 | 1 | 1 |
 | 4 | Markdown, citations, media, CSP, JSON-LD escaping, admin preview | 6 | 4 | 2 | 2 |
 | 5 | contact counter: endpoint, storage, summary, client beacon | 3 | 2 | 1 | 1 |
+| 6 | consent, contact tracking, 404 pages, headings and landmarks in a real browser | 6 | 4 | 2 | 3 |
