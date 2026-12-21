@@ -51,6 +51,10 @@ stay short and the details go to the owner.
 | BH-29 | `src/data/sister-sites.ts` | BND | Upper-case "SIBO" titles did not match the sister site (Turkish lower-casing) | fixed (low) | `tests/service-topics.test.ts` |
 | BH-30 | `src/app/(site)/hizmetler/[slug]/page.tsx` | ERR | A failed article read made a static service page fail to render | fixed (medium) | `tests/service-topics.test.ts` |
 | - | `src/data/services/**` | CONTRACT | Slugs, references, related links, FAQ schema and unknown-slug 404 | rejected (correct and tested) | - |
+| BH-31 | `scripts/seed-content.mjs` | BND | The seed script had its own YouTube pattern: it cut invalid ids to 11 characters, accepted other hosts and refused `/live/` links | fixed (low) | `tests/seed-script.test.ts` |
+| BH-32 | `src/lib/uploads.ts` | ERR | Photos above 40 megapixels were reported as unreadable instead of too large | fixed (low) | `tests/upload-processing.test.ts` |
+| - | `src/lib/uploads.ts` | SEC, BND | Wrong type behind an image name, EXIF rotation and metadata, AVIF, file names, stored path versus URL | rejected (correct, now tested) | - |
+| - | `scripts/seed-content.mjs` | STATE | `--force` with a changed title moves the URL of an article without a stored slug | open question (documented overwrite, seed file is empty) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -61,6 +65,7 @@ stay short and the details go to the owner.
 | Link rules duplicated between the article page and the preview | 2 | shared `src/components/MarkdownLink.tsx` |
 | Request data used as Firestore field names | 1 (pages) | `isPublicPath()` |
 | Static page that depends on an optional Firestore read | 1 | - |
+| Parser rules copied into `scripts/` | 1 (YouTube ids) | script tests run the real file with `--dry-run` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | medium or higher |
@@ -72,3 +77,4 @@ stay short and the details go to the owner.
 | 5 | contact counter: endpoint, storage, summary, client beacon | 3 | 2 | 1 | 1 |
 | 6 | consent, contact tracking, 404 pages, headings and landmarks in a real browser | 6 | 4 | 2 | 3 |
 | 7 | `hizmetler/[slug]`, service links, sister sites | 4 | 3 | 1 | 1 |
+| 8 | uploads with real image data, seed and migration scripts | 4 | 2 | 1 | 0 |

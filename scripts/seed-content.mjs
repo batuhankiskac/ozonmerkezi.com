@@ -59,12 +59,32 @@ function stringList(value) {
     .filter(Boolean);
 }
 
+// src/lib/youtube.ts içindeki extractYoutubeId ile aynı kurallar; iki yer
+// değiştiğinde birlikte güncellenmelidir.
+function extractYoutubeId(input) {
+  try {
+    const trimmed = input.trim();
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    const host = url.hostname.toLowerCase();
+    const isHost = (name) => host === name || host.endsWith(`.${name}`);
+    const id = isHost("youtu.be")
+      ? url.pathname.slice(1).split("/")[0]
+      : isHost("youtube.com") || isHost("youtube-nocookie.com")
+        ? url.searchParams.get("v") ||
+          url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]
+        : null;
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 function youtubeIdOf(item) {
   const raw = typeof item.youtubeId === "string" ? item.youtubeId.trim() : "";
   if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
-  const url = typeof item.url === "string" ? item.url : "";
-  const match = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-  if (match) return match[1];
+  const id = typeof item.url === "string" ? extractYoutubeId(item.url) : null;
+  if (id) return id;
   throw new Error(`videos/${item.id}: geçerli bir YouTube kimliği yok.`);
 }
 
