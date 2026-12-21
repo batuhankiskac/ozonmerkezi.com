@@ -19,7 +19,11 @@ export default function ArticleFields({ article }: { article?: Article }) {
       <AdminFormField
         label="Özet"
         htmlFor="summary"
-        hint="Listeleme ve arama sonuçlarında kullanılır."
+        hint={
+          article?.metaDescription
+            ? "Listelemede kullanılır."
+            : "Listeleme ve arama sonuçlarında kullanılır."
+        }
       >
         <textarea
           id="summary"
@@ -32,6 +36,42 @@ export default function ArticleFields({ article }: { article?: Article }) {
           className={styles.textarea}
         />
       </AdminFormField>
+      {/* Generated articles carry their own search texts. They must be editable
+          here, or a corrected claim would stay in search results. */}
+      {article?.seoTitle && (
+        <AdminFormField
+          label="SEO başlığı"
+          htmlFor="seoTitle"
+          hint="Google sonucunda ve sekmede görünür. Boş bırakırsanız makale başlığı kullanılır."
+        >
+          <input
+            type="text"
+            id="seoTitle"
+            name="seoTitle"
+            defaultValue={article.seoTitle}
+            maxLength={200}
+            aria-describedby={hintId("seoTitle")}
+            className={styles.input}
+          />
+        </AdminFormField>
+      )}
+      {article?.metaDescription && (
+        <AdminFormField
+          label="Meta açıklama"
+          htmlFor="metaDescription"
+          hint="Google sonucunda başlığın altında görünür. Boş bırakırsanız özet kullanılır."
+        >
+          <textarea
+            id="metaDescription"
+            name="metaDescription"
+            rows={2}
+            defaultValue={article.metaDescription}
+            maxLength={500}
+            aria-describedby={hintId("metaDescription")}
+            className={styles.textarea}
+          />
+        </AdminFormField>
+      )}
       <AdminImageField
         label="Kapak görseli"
         isEdit={Boolean(article)}

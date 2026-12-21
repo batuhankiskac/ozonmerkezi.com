@@ -94,9 +94,9 @@ Bu site, başka bir sitenin Firebase projesini kullanmaz. Sırasıyla:
    node --env-file=.env.local --input-type=module -e '
    import { cert, initializeApp } from "firebase-admin/app";
    import { getAuth } from "firebase-admin/auth";
-   const key = process.env.FIREBASE_PRIVATE_KEY_BASE64
+   const key = (process.env.FIREBASE_PRIVATE_KEY_BASE64
      ? Buffer.from(process.env.FIREBASE_PRIVATE_KEY_BASE64, "base64").toString("utf8")
-     : process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n");
+     : process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, "\n");
    const app = initializeApp({
      credential: cert({
        projectId: process.env.FIREBASE_PROJECT_ID,

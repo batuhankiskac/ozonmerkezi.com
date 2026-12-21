@@ -1,5 +1,5 @@
 import type { DocumentData } from "firebase-admin/firestore";
-import { requiredText, optionalLines, FormError } from "./validation";
+import { requiredText, optionalLines, optionalText, FormError } from "./validation";
 import { extractYoutubeId } from "./youtube";
 
 export type ContentCollection = "services" | "articles" | "videos";
@@ -32,6 +32,9 @@ const articleFields = (formData: FormData) => ({
   summary: requiredText(formData, "summary", 600),
   content: requiredText(formData, "content", 100_000),
   citations: optionalLines(formData, "citations", 20_000),
+  // Offered only for articles that have them; empty falls back to title/summary.
+  ...optionalText(formData, "seoTitle", 200),
+  ...optionalText(formData, "metaDescription", 500),
 });
 
 const videoFields = (formData: FormData) => {

@@ -1,5 +1,13 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { cert, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+
+// Like seed-content.mjs: values already in the environment win.
+const ENV_FILE = fileURLToPath(new URL("../.env.local", import.meta.url));
+if (existsSync(ENV_FILE) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(ENV_FILE);
+}
 
 // src/lib/validation.ts içindeki parsePrivateKey ile aynı kurallar: base64
 // değeri önceliklidir, tırnaklar kaldırılır, kaçışlı \n gerçek satır sonuna çevrilir.

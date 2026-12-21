@@ -94,7 +94,9 @@ function fold(topic: Topic): string {
 }
 
 export function serviceLinkFor(topic: Topic): ServiceLink {
-  const text = fold(topic);
-  const rule = RULES.find((candidate) => candidate.pattern.test(text));
+  // The title names the subject; keywords also list side topics, so they only
+  // decide when the title matches nothing.
+  const match = (text: string) => RULES.find(({ pattern }) => pattern.test(text));
+  const rule = match(fold({ title: topic.title })) ?? match(fold(topic));
   return rule ? { href: rule.href, title: rule.title } : FALLBACK;
 }

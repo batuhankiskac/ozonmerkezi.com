@@ -72,6 +72,14 @@ stay short and the details go to the owner.
 | - | `src/lib/content.ts`, `src/app/sitemap.ts` | STATE | An article reaching `publishAt` while pages are cached | rejected (sitemap at once, pages after the documented window) | - |
 | BH-42 | `src/app/globals.css`, `AnalyticsConsent`, `MobileCtaBar`, `(site)/layout.module.css` | STATE | Printed pages missed every section below the first screen (almost the whole home page, references of articles), and fixed bars covered the text | fixed (medium) | `tests/e2e/site.spec.ts` |
 | - | public pages at 320, 390 and 1280 px | CONTRACT | axe audit, horizontal overflow, keyboard order, menu and dialog focus, pages without JavaScript | rejected (only a decorative footer word and Markdown task lists were reported) | - |
+| BH-43 | `src/components/admin/ArticleFields.tsx`, `src/lib/content-collections.ts` | CONTRACT | Generated articles have their own search title and description; the edit form did not show them, so a corrected claim stayed in Google and JSON-LD | fixed (medium) | `tests/review-findings.test.tsx` |
+| BH-44 | `src/data/service-links.ts` | CONTRACT | A side keyword outweighed the article title: the page linked to, and was listed under, the wrong service | fixed (medium) | `tests/review-findings.test.tsx` |
+| BH-45 | `src/lib/uploads.ts` | BND | Photos with a harmless JPEG irregularity (known from phone cameras) were refused as unreadable | fixed (low) | `tests/review-findings.test.tsx` |
+| BH-46 | `scripts/migrate-image-fields.mjs`, `README.md` | CONTRACT | `migrate:images` ignored `.env.local`; the README admin claim command failed for a base64 key with escaped line breaks | fixed (low) | `tests/review-findings.test.tsx` |
+| - | `src/data/seo-titles.ts` | STATE | The four short search titles are tied to the address, so they stay when such an article gets a new title | open question | - |
+| - | `src/lib/content.ts` | STATE | After a server restart without a new build, a page changed just before can be served once in its old form | open question (known limit of the in-memory cache tags) | - |
+| - | `src/lib/content.ts`, public pages | ERR | Pages during and after a database outage, first load and client navigation | rejected (errors are not cached, pages recover) | - |
+| - | admin forms: Back after saving, stale tabs, unreadable image, new deployment while editing | STATE | Old text shown or typed text lost | rejected (correct) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -104,3 +112,4 @@ the merged code, limited by time instead of by the stop rule.
 | 11 | shared images, admin flow in two tabs with a slow or failing backend | 3 | 1 | 1 | 1 |
 | 12 | random input for all parsers, contact summary, publication time against the page cache | 2 | 0 | 2 | 0 |
 | 13 | public pages: print, keyboard, screen reader audit, mobile, no JavaScript | 2 | 1 | 1 | 1 |
+| 14 | server side (separate reviewer), database outage on public pages, admin navigation in a browser | 8 | 4 | 2 | 2 |
