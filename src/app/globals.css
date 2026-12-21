@@ -241,6 +241,17 @@ p {
   animation: page-in 560ms var(--ease-out) 60ms both;
 }
 
+/* The bars stay as they are: no cross-fade between two copies of the same text. */
+::view-transition-old(site-header),
+::view-transition-old(mobile-bar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(mobile-bar) {
+  animation: none;
+}
+
 @keyframes page-out {
   to {
     opacity: 0;

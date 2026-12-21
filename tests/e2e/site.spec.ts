@@ -386,3 +386,95 @@ test("yazdırılan sayfa tüm içeriği gösterir", async ({ page }) => {
     expect(covering, path).toEqual([]);
   }
 });
+
+async function openMenuOnMobile(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole("button", { name: "Menü", exact: true }).click();
+}
+
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+test("bulunulan adrese giden bağlantı sayfayı yeniden kaydırır", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const methods = page
+    .getByRole("navigation", { name: "Ana menü" })
+    .getByRole("link", { name: "Yöntemler", exact: true });
+  await openMenuOnMobile(page, isMobile);
+  await methods.click();
+  await expect(page).toHaveURL(/#yontemler$/);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(300);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await openMenuOnMobile(page, isMobile);
+  await methods.click();
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(300);
+
+  // The logo leads to the top of the home page, with and without a hash.
+  const logo = page.getByRole("banner").getByRole("link", { name: /Muharrem/ });
+  await logo.click();
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await logo.click();
+  await expect.poll(() => scrollY(page)).toBe(0);
+});
+
+test("menü düğmesi yüksek karşıtlık modunda görünür", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/iletisim");
+  const [line, canvas] = await page
+    .locator('button[aria-controls="primary-navigation"] span')
+    .first()
+    .evaluate((span) => [
+      getComputedStyle(span).backgroundColor,
+      getComputedStyle(document.body).backgroundColor,
+    ]);
+  expect(line).not.toBe(canvas);
+});
+
+test("ekrandan çok uzun bölüm de kaydırınca görünür olur", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/hizmetler/rektal-ozon");
+  const section = page.locator("main [data-reveal]").last();
+  await expect(section).toHaveCSS("opacity", "0");
+  await section.evaluate((element) => {
+    (element as HTMLElement).style.minHeight = "9000px";
+    window.scrollTo({ top: element.getBoundingClientRect().top + 1500, behavior: "instant" });
+  });
+  await expect(section).toHaveCSS("opacity", "1");
+});
+
+test("alçak ekranda çerez penceresi ve menü taşmaz", async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 232 });
+  await page.goto("/iletisim");
+  await page.getByRole("button", { name: "Reddet" }).click();
+
+  await page.getByRole("button", { name: "Menü", exact: true }).click();
+  const navigation = page.getByRole("navigation", { name: "Ana menü" });
+  await expect(navigation).toBeVisible();
+  const logo = page.getByRole("banner").getByRole("link", { name: /Muharrem/ });
+  const [logoBox, navigationBox] = [await logo.boundingBox(), await navigation.boundingBox()];
+  expect(navigationBox!.y).toBeGreaterThanOrEqual(logoBox!.y + logoBox!.height);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect.poll(async () => (await dialog.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+});
+
+test("sayfa geçişinde üst çubuk ve arama çubuğu içeriğin üstünde kalır", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/hizmetler");
+  await page.locator('main a[href="/hizmetler/rektal-ozon"]').first().click();
+  const groups = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .map((animation) => (animation.effect as KeyframeEffect).pseudoElement ?? "")
+        .join(" "),
+    );
+  await expect.poll(groups, { intervals: [20] }).toContain("site-header");
+  if (isMobile) await expect.poll(groups, { intervals: [20] }).toContain("mobile-bar");
+});

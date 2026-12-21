@@ -80,6 +80,12 @@ stay short and the details go to the owner.
 | - | `src/lib/content.ts` | STATE | After a server restart without a new build, a page changed just before can be served once in its old form | open question (known limit of the in-memory cache tags) | - |
 | - | `src/lib/content.ts`, public pages | ERR | Pages during and after a database outage, first load and client navigation | rejected (errors are not cached, pages recover) | - |
 | - | admin forms: Back after saving, stale tabs, unreadable image, new deployment while editing | STATE | Old text shown or typed text lost | rejected (correct) | - |
+| BH-47 | `src/components/SamePageLinkScroll.tsx` (new), `(site)/layout.tsx` | STATE | A menu, footer or hero link to the section already in the address, and the logo on the home page, did nothing | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-48 | `src/components/Header.module.css` | CONTRACT | The menu button was invisible in high contrast mode | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-49 | `src/components/motion/MotionObserver.tsx` | BND | A section taller than about nine screens (long reference lists) was never revealed | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-50 | `AnalyticsConsent.module.css`, `Header.module.css` | BND | On low screens the cookie dialog ran off the top, and menu rows scrolled over the logo | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-51 | `Header.module.css`, `MobileCtaBar.module.css`, `globals.css` | STATE | During page changes the text was painted over the header and the call bar | fixed (low) | `tests/e2e/site.spec.ts` |
+| - | `src/lib/publish-schedule.ts`, `slug.ts`, `article-status.ts` | STATE | 16,000 random approve, withdraw and publish steps: day collisions, moved addresses, dates | rejected (consistent) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -113,3 +119,4 @@ the merged code, limited by time instead of by the stop rule.
 | 12 | random input for all parsers, contact summary, publication time against the page cache | 2 | 0 | 2 | 0 |
 | 13 | public pages: print, keyboard, screen reader audit, mobile, no JavaScript | 2 | 1 | 1 | 1 |
 | 14 | server side (separate reviewer), database outage on public pages, admin navigation in a browser | 8 | 4 | 2 | 2 |
+| 15 | public pages in a browser (separate reviewer), random schedule sequences | 6 | 5 | 1 | 3 |
