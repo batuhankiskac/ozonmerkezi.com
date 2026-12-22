@@ -8,7 +8,7 @@ import ArticleCard from "@/components/ArticleCard";
 import ArticlePreview from "@/components/admin/ArticlePreview";
 import ContentDetail from "@/components/ContentDetail";
 import { serviceLinkFor } from "@/data/service-links";
-import { cleanCitation } from "@/lib/markdown-media";
+import { citationParts, cleanCitation } from "@/lib/markdown-media";
 import { toArticle } from "@/lib/normalize";
 import { stripMarkdown } from "@/lib/text";
 
@@ -29,6 +29,11 @@ describe.each([
     "Boyut 3*2*1 cm",
     "5~10 dakika, konsantrasyon 20~40 µg/ml",
     "10**3 ile 10**6 arası",
+    // BH-75: with units and formulas
+    "20 ml*10 seans, sonra 40 ml*5 seans",
+    "500 mg*2 ve 1000 mg*1",
+    "10 cm*5 cm*2 cm",
+    "CaO2 = (1,34*Hb*SaO2) + (0,003*PaO2)",
   ])("shows '%s' as written", (text) => {
     expect(render(text)).toContain(text);
   });
@@ -39,6 +44,25 @@ describe.each([
     expect(html).toContain("<strong>20 dakika</strong>");
     expect(html).toContain("<del>eski</del>");
     expect(html).toContain("2*1, <em>sonra</em> 1*1");
+  });
+
+  it("still renders emphasis with a Turkish suffix", () => {
+    expect(render("**20**lik kutu, *10*dan fazla, **önemli**dir")).toContain(
+      "<strong>20</strong>lik kutu, <em>10</em>dan fazla, <strong>önemli</strong>dir",
+    );
+  });
+
+  it("does not show a line break at the start of a block", () => {
+    const html = render("metin\n\n<br>\nMetin **kalın** 2*1 ve 1*1\n\n<br>\n<br>");
+    expect(html).not.toContain("&lt;br");
+    expect(html).toContain("Metin <strong>kalın</strong> 2*1 ve 1*1");
+  });
+
+  it("handles long hostile input quickly", () => {
+    const start = performance.now();
+    render("<sub>".repeat(8000));
+    render("# a\n".repeat(4000));
+    expect(performance.now() - start).toBeLessThan(5000);
   });
 
   it("leaves code and addresses alone", () => {
@@ -78,6 +102,26 @@ it("BH-70: summaries lose their markup on cards and in descriptions", () => {
     <ArticleCard article={toArticle("a", { title: "t", summary: "**Ozon** (O<sub>3</sub>), 2*1" })} />,
   );
   expect(html).toContain("Ozon (O3), 2*1");
+});
+
+// BH-76: powers and ordinals must stay the same number.
+it.each([
+  ["Trombosit 150x10<sup>9</sup>/L altında", "Trombosit 150x10⁹/L altında"],
+  ["10<sup>-6</sup> mol, m<sup>2</sup>, Ca<sup>2+</sup>", "10⁻⁶ mol, m², Ca²⁺"],
+  ["2. derece yanıklarda ozonlu yağ", "2. derece yanıklarda ozonlu yağ"],
+  ["3. Evre hastalıkta ozon", "3. Evre hastalıkta ozon"],
+  ["Giriş\n\n2. derece yanık\n3. derece yanık", "Giriş 2. derece yanık 3. derece yanık"],
+  ["1. Ozon\n2. Serum", "Ozon Serum"],
+])("plain text of '%s'", (value, expected) => {
+  expect(stripMarkdown(value)).toBe(expected);
+});
+
+it.each([
+  ["[PubMed](https://p.org/1)|[DOI](https://doi.org/2)", ["https://p.org/1", "https://doi.org/2"]],
+  ["[PubMed](https://p.org/1),[DOI](https://doi.org/2)", ["https://p.org/1", "https://doi.org/2"]],
+  ["[WHO](https://who.int/x)'nun raporu", ["https://who.int/x"]],
+])("BH-77: addresses in citation '%s'", (value, urls) => {
+  expect(citationParts(cleanCitation(value)).filter((part) => part.startsWith("http"))).toEqual(urls);
 });
 
 it.each([

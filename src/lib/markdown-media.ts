@@ -54,10 +54,12 @@ export function cleanCitation(value: string): string {
   const unlisted = value
     .replace(/^\s*(?:\d{1,3}[.)]|\[\d{1,3}\])\s+/, "")
     .replace(/^\s*[-*+]\s+/, "")
-    // [PubMed](https://...) links: the address becomes the link.
+    // [PubMed](https://...) links: the address becomes the link. A space keeps
+    // what follows directly out of it.
     .replace(
-      /\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/gi,
-      (_link, label: string, url: string) => (label && label !== url ? `${label} ${url}` : url),
+      /\[([^\][]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)(?=(\s|$|[.,;:!?)\]]+(?:\s|$))?)/gi,
+      (_link, label: string, url: string, end?: string) =>
+        `${label && label !== url ? `${label} ` : ""}${url}${end === undefined ? " " : ""}`,
     )
     // <https://...> autolinks and emphasis that ends with an address (*... https://x*).
     .replace(/<(https?:\/\/[^\s<>]+)>/gi, "$1")

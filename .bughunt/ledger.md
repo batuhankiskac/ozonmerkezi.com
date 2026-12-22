@@ -117,6 +117,10 @@ stay short and the details go to the owner.
 | BH-73 | `src/data/service-links.ts` | CONTRACT | Titles with Turkish suffixes ("ayağa", "omuzda", "kalbin") led to the wrong service | fixed (low) | `tests/article-markdown.test.tsx` |
 | BH-74 | `ContentDetail.module.css`, `ArticlePreview.module.css` | BND | On phones tables broke words every few letters instead of scrolling | fixed (medium) | browser check |
 | - | tests in a clean copy, two time zones, random order; `seed --dry-run` | - | Hidden dependencies on the machine | rejected (all pass) | - |
+| BH-75 | `src/lib/article-markdown.ts` | BND | BH-69 missed doses with units and formulas ("500 mg*2 ve 1000 mg*1"); a `<br>` at the start of a block stayed visible; very long input was slow | fixed (medium) | `tests/article-markdown.test.tsx` |
+| BH-76 | `src/lib/text.ts` | BND | Plain text turned 10<sup>9</sup> into 109 (from BH-70) and dropped ordinals such as "2. derece", now also on cards | fixed (medium) | `tests/article-markdown.test.tsx` |
+| BH-77 | `src/lib/markdown-media.ts` | BND | Text directly after a Markdown link in a citation became part of the address (from BH-72) | fixed (low) | `tests/article-markdown.test.tsx` |
+| - | `src/lib/article-markdown.ts` | - | 30,000 random documents compared with the old rendering (separate reviewer) | rejected (no other text lost) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -156,3 +160,4 @@ the merged code, limited by time instead of by the stop rule.
 | 18 | complete admin flows in a browser (separate reviewer) | 9 | 9 | 0 | 2 |
 | 19 | second review of the diff of rounds 17 and 18, image flows | 6 | 5 | 0 | 1 |
 | 20 | ten realistic articles from the visitor's side (separate reviewer), clean install | 7 | 6 | 1 | 3 |
+| 21 | second review of the diff of rounds 19 and 20 | 6 | 6 | 0 | 3 |

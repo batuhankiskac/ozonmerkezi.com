@@ -17,19 +17,25 @@ interface MdNode {
 }
 
 const DIGIT = /\d/;
+const WORD = /[\p{L}\p{N}]/u;
 const MARKER: Record<string, string> = { emphasis: "*", strong: "**" };
 
-// "2*1 ... 1*1" is a dose, not emphasis: the signs would disappear and leave
-// "21 ... 11". True if one of the two markers stands between digits.
+// "2*1 ... 1*1" and "20 ml*10 ... 40 ml*5" are doses, not emphasis: the signs
+// would disappear and leave "21 ... 11". True if a marker stands between digits,
+// or if emphasis would begin inside a word and a digit touches a marker. A digit
+// before the closing one alone is no sign: "**20**lik" is emphasis.
 function isMultiplication(node: MdNode, source: string): boolean {
   const marker = MARKER[node.type];
   const start = node.position?.start.offset;
   const end = node.position?.end.offset;
   if (!marker || start === undefined || end === undefined) return false;
   if (!source.startsWith(marker, start)) return false;
-  const between = (at: number) =>
-    DIGIT.test(source[at - 1] ?? "") && DIGIT.test(source[at + marker.length] ?? "");
-  return between(start) || between(end - marker.length);
+  const sides = (at: number) => [source[at - 1] ?? "", source[at + marker.length] ?? ""];
+  const opening = sides(start);
+  const closing = sides(end - marker.length);
+  const isDigit = (char: string) => DIGIT.test(char);
+  if (opening.every(isDigit) || closing.every(isDigit)) return true;
+  return opening.every((char) => WORD.test(char)) && [...opening, ...closing].some(isDigit);
 }
 
 // Only these tags, without attributes. Others stay visible as text.
@@ -42,9 +48,14 @@ const INLINE_TAGS: Record<string, string> = {
   em: "em",
 };
 const LINE_BREAK = /^<br\s*\/?>$/i;
+// "<br>" alone on a line makes the following lines one raw HTML block.
+const LEADING_BREAKS = /^(?:\s*<br\s*\/?>[ \t]*(?:\n|$))+/i;
 
-function convertChildren(children: MdNode[], source: string): MdNode[] {
+type Parse = (markdown: string) => MdNode;
+
+function convertChildren(children: MdNode[], source: string, parse: Parse): MdNode[] {
   const out: MdNode[] = [];
+  const unclosed = new Set<string>();
   for (let i = 0; i < children.length; i++) {
     const node = children[i];
     if (node.type === "html") {
@@ -52,9 +63,14 @@ function convertChildren(children: MdNode[], source: string): MdNode[] {
         out.push({ type: "break" });
         continue;
       }
+      const rest = node.value?.replace(LEADING_BREAKS, "");
+      if (rest !== undefined && rest !== node.value) {
+        out.push(...convertChildren(parse(rest).children ?? [], rest, parse));
+        continue;
+      }
       const tag = /^<([a-z]+)>$/i.exec(node.value ?? "")?.[1].toLowerCase() ?? "";
       const hName = Object.hasOwn(INLINE_TAGS, tag) ? INLINE_TAGS[tag] : null;
-      const close = hName
+      const close = hName && !unclosed.has(tag)
         ? children.findIndex(
             (other, at) => at > i && other.type === "html" && other.value?.toLowerCase() === `</${tag}>`,
           )
@@ -63,13 +79,14 @@ function convertChildren(children: MdNode[], source: string): MdNode[] {
         out.push({
           type: "inlineTag",
           data: { hName },
-          children: convertChildren(children.slice(i + 1, close), source),
+          children: convertChildren(children.slice(i + 1, close), source, parse),
         });
         i = close;
         continue;
       }
+      if (hName) unclosed.add(tag);
     }
-    if (node.children) node.children = convertChildren(node.children, source);
+    if (node.children) node.children = convertChildren(node.children, source, parse);
     if (isMultiplication(node, source)) {
       const sign = { type: "text", value: MARKER[node.type] };
       out.push(sign, ...(node.children ?? []), { ...sign });
@@ -80,9 +97,10 @@ function convertChildren(children: MdNode[], source: string): MdNode[] {
   return out;
 }
 
-function remarkReadable() {
+function remarkReadable(this: { parse: (markdown: string) => unknown }) {
+  const parse: Parse = (markdown) => this.parse(markdown) as MdNode;
   return (tree: MdNode, file: { toString(): string }) => {
-    tree.children = convertChildren(tree.children ?? [], file.toString());
+    tree.children = convertChildren(tree.children ?? [], file.toString(), parse);
   };
 }
 
@@ -115,12 +133,15 @@ function remarkHeadingAnchors() {
   return (tree: MdNode) => {
     const ids = new Set(PAGE_IDS);
     const links: MdNode[] = [];
+    const next = new Map<string, number>();
     const visit = (node: MdNode) => {
       if (node.type === "link" && node.url?.startsWith("#")) links.push(node);
       if (node.type === "heading") {
         const base = anchorOf(plainText(node));
         let id = base;
-        for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
+        let n = next.get(base) ?? 1;
+        while (ids.has(id)) id = `${base}-${n++}`;
+        next.set(base, n);
         if (base) {
           ids.add(id);
           node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id } };
