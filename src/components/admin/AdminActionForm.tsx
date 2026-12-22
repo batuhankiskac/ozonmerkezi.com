@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/app/admin/actions";
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_UPLOAD_BYTES } from "@/lib/validation";
 import { safeAction } from "./safe-action";
@@ -28,6 +28,12 @@ export default function AdminActionForm({
   // was typed, and a submit would reload the page without it. Text typed while
   // saving would be lost too.
   const interactive = useInteractive();
+  // Disabling the fields takes the focus away; it returns if saving fails.
+  const focused = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!state.error || document.activeElement !== document.body) return;
+    if (focused.current instanceof HTMLElement) focused.current.focus();
+  }, [state]);
 
   // Form action yerine onSubmit kullanılır; böylece hata durumunda React
   // formu sıfırlamaz ve girilen içerik kaybolmaz.
@@ -41,6 +47,7 @@ export default function AdminActionForm({
       return;
     }
     setClientError(null);
+    focused.current = document.activeElement;
     startTransition(() => formAction(formData));
   };
 

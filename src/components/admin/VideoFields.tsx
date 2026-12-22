@@ -9,7 +9,6 @@ export default function VideoFields() {
           type="text"
           id="title"
           name="title"
-          maxLength={200}
           required
           className={styles.input}
         />

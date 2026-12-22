@@ -11,7 +11,6 @@ export default function ServiceFields({ service }: { service?: Service }) {
           id="title"
           name="title"
           defaultValue={service?.title}
-          maxLength={160}
           required
           className={styles.input}
         />

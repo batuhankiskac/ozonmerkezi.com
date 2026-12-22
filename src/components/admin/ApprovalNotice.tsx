@@ -12,7 +12,7 @@ import styles from "./ApprovalActions.module.css";
 
 interface Notice {
   show: (message: string) => void;
-  goToCard: (index: number) => void;
+  goToCard: (index: number, handled: Element) => void;
 }
 
 const NoticeContext = createContext<Notice>({
@@ -27,11 +27,11 @@ const NoticeContext = createContext<Notice>({
 export function useApprovalNotice<T extends HTMLElement>() {
   const { show, goToCard } = useContext(NoticeContext);
   const actionsRef = useRef<T>(null);
-  const handledIndex = useRef<number | null>(null);
+  const handled = useRef<{ index: number; card: Element } | null>(null);
 
   useEffect(
     () => () => {
-      if (handledIndex.current !== null) goToCard(handledIndex.current);
+      if (handled.current) goToCard(handled.current.index, handled.current.card);
     },
     [goToCard],
   );
@@ -39,7 +39,8 @@ export function useApprovalNotice<T extends HTMLElement>() {
   const notify = (success: string | undefined) => {
     const card = actionsRef.current?.closest("[data-card]");
     if (success && card?.parentElement) {
-      handledIndex.current = Array.from(card.parentElement.children).indexOf(card);
+      const index = Array.from(card.parentElement.children).indexOf(card);
+      handled.current = { index, card };
     }
     show(success ?? "");
   };
@@ -61,9 +62,16 @@ export default function ApprovalNotice({
   const show = useCallback((message: string) => {
     setNotice(({ number }) => ({ message, number: number + 1 }));
   }, []);
-  const goToCard = useCallback((index: number) => {
+  // The card used last. If it is not the handled one, the admin is already busy
+  // with another article, and moving away would interrupt a note.
+  const usedCard = useRef<Element | null>(null);
+  const markUsed = (event: React.SyntheticEvent) => {
+    usedCard.current = (event.target as Element).closest("[data-card]");
+  };
+  const goToCard = useCallback((index: number, handled: Element) => {
     const area = areaRef.current;
     if (!area) return; // the whole page was left
+    if (usedCard.current !== handled) return;
     const cards = area.querySelectorAll<HTMLElement>("[data-card]");
     const target = cards[Math.min(index, cards.length - 1)] ?? area;
     target.tabIndex = -1;
@@ -74,7 +82,13 @@ export default function ApprovalNotice({
 
   return (
     <NoticeContext.Provider value={context}>
-      <div ref={areaRef} className={styles.area}>
+      <div
+        ref={areaRef}
+        className={styles.area}
+        onPointerDownCapture={markUsed}
+        onKeyDownCapture={markUsed}
+        onClickCapture={markUsed}
+      >
         <div role="status" className={styles.notice}>
           {notice.message && (
             <p key={notice.number} className={styles.success}>

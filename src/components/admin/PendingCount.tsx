@@ -15,11 +15,11 @@ function subscribe(listener: () => void) {
   };
 }
 
-function useReportedCount(count: number) {
+function useReportedCount(count: number, readAt?: number) {
   useEffect(() => {
     latest = count;
     listeners.forEach((listener) => listener());
-  }, [count]);
+  }, [count, readAt]);
 }
 
 export function ReportPendingCount({ count }: { count: number }) {
@@ -27,8 +27,9 @@ export function ReportPendingCount({ count }: { count: number }) {
   return null;
 }
 
-export default function PendingCount({ count }: { count: number }) {
-  useReportedCount(count);
+// readAt tells a new reading apart from an old one with the same number.
+export default function PendingCount({ count, readAt }: { count: number; readAt: number }) {
+  useReportedCount(count, readAt);
   const shown = useSyncExternalStore(
     subscribe,
     () => latest ?? count,

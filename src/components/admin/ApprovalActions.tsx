@@ -87,7 +87,6 @@ export function ApprovalActions({ id }: { id: string }) {
             value={note}
             onChange={(event) => setNote(event.target.value)}
             rows={3}
-            maxLength={1000}
             placeholder="Neden reddedildiğini kısaca yazabilirsiniz."
             disabled={busy}
           />

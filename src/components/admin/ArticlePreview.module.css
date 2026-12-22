@@ -51,6 +51,11 @@
   height: auto;
 }
 
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .prose table {
   display: block;
   max-width: 100%;

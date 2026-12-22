@@ -29,7 +29,7 @@ export default async function AdminLayout({
         <nav className={styles.nav} aria-label="Admin menüsü">
           <Link href="/admin/makaleler" className={styles.link}>
             Makaleler
-            <PendingCount count={pendingCount} />
+            <PendingCount count={pendingCount} readAt={new Date().getTime()} />
           </Link>
           <Link href="/admin/makaleler/onay" className={styles.link}>
             Onay bekleyenler

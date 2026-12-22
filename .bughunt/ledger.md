@@ -105,6 +105,11 @@ stay short and the details go to the owner.
 | BH-64 | `src/components/admin/ArticleFields.tsx`, `AdminActionForm.tsx` | BND | A pasted text over the limit was cut and published without a word; text typed while saving was lost | fixed (medium) | `tests/admin-flow.test.tsx`, browser check |
 | BH-65 | `src/components/admin/VideoFields.tsx` | CONTRACT | The browser refused video addresses without https:// that the server accepts | fixed (low) | `tests/admin-flow.test.tsx` |
 | - | `src/app/admin/olcum`, `AdminContentList.module.css`, `ArticlePreview.module.css` | BND | Tables and very long words widened the whole page after BH-60 | fixed in the same round (side effect) | `tests/admin-flow.test.tsx` |
+| BH-66 | `src/components/admin/ApprovalNotice.tsx` | STATE | While an approval was still running, a note being typed for the next article was interrupted (side effect of BH-60) | fixed (medium) | browser check |
+| BH-67 | `src/lib/article-approval.ts`, `ApprovalActions.tsx`, `VideoFields.tsx`, `ServiceFields.tsx` | BND | A long review note was cut without a word (missed in BH-64) | fixed (low) | `tests/article-approval.test.ts` |
+| BH-68 | `ArticlePreview.module.css`, `onay.module.css`, `AdminActionForm.tsx`, `PendingCount.tsx` | STATE | Code blocks widened the approval page, a refused save lost the focus, and the menu number could stay old (rest of BH-60, 62, 64) | fixed (low) | browser check |
+| - | `src/lib/contact-beacon.ts` | STATE | A call from a site link opened in a new tab counts as "direct", also after an ad | open question (needs data shared between tabs) | - |
+| - | `src/lib/content-admin.ts`, `uploads.ts` | STATE | Replacing, sharing and failing to save a cover image in a browser; service and video forms | rejected (correct; BH-41 confirmed in the browser) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -142,3 +147,4 @@ the merged code, limited by time instead of by the stop rule.
 | 16 | second review of the diff since round 10, admin pages, strength of the tests | 4 | 3 | 1 | 1 |
 | 17 | login page and slow page start in a browser, HTTP level, visit measurement (separate reviewer) | 8 | 5 | 2 | 2 |
 | 18 | complete admin flows in a browser (separate reviewer) | 9 | 9 | 0 | 2 |
+| 19 | second review of the diff of rounds 17 and 18, image flows | 6 | 5 | 0 | 1 |
