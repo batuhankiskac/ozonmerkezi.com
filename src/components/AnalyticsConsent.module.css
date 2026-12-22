@@ -140,6 +140,15 @@
   }
 }
 
+/* At 300-400% zoom the card needs the height of the call bar as well. */
+@media (max-height: 300px) {
+  .banner:not(.dialog) {
+    z-index: 60;
+    bottom: 0.5rem;
+    max-height: calc(100dvh - 1rem);
+  }
+}
+
 /* Fixed elements repeat on every sheet and cover the text. */
 @media print {
   .banner {

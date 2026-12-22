@@ -127,6 +127,12 @@ stay short and the details go to the owner.
 | - | `src/app/not-found.tsx` | CONTRACT | Unknown addresses carry the title and description of the home page | open question (page titles are not changed here) | - |
 | - | `src/data/services/references.ts` | CONTRACT | A gap inside an author name of one reference | open question (content) | - |
 | - | public and admin pages with 1,060 articles, approving among 60 drafts | PERF, CONC | Page times, free publication days | rejected (fast, no day used twice) | - |
+| BH-81 | `MobileCtaBar.module.css` | CONTRACT | Keyboard focus disappeared behind the call bar on up to a third of the links | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-82 | `Header.*`, `globals.css`, `HomeHero.module.css` | BND | With a larger browser font the header cut off the name, and the phone button ran off the page | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-83 | `Header.module.css`, `AnalyticsConsent.module.css` | BND | At 300 to 400% zoom the fixed bars left 25 to 43 pixels of the page | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-84 | `src/styles/layout.module.css` | CONTRACT | Dark sections, among them the contraindications, were printed in pale grey on white (missed in BH-42) | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-85 | `HomeHero.module.css` | BND | On a phone held sideways the name card covered the face in the portrait | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-86 | `Header.tsx` | STATE | Back changed the address behind an open mobile menu and left the menu open | fixed (low) | `tests/e2e/site.spec.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -168,3 +174,4 @@ the merged code, limited by time instead of by the stop rule.
 | 20 | ten realistic articles from the visitor's side (separate reviewer), clean install | 7 | 6 | 1 | 3 |
 | 21 | second review of the diff of rounds 19 and 20 | 6 | 6 | 0 | 3 |
 | 22 | search engine and link preview view of all pages (separate reviewer), large amount of content | 5 | 3 | 0 | 0 |
+| 23 | files that no earlier round had named (separate reviewer) | 6 | 6 | 0 | 4 |

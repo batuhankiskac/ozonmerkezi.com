@@ -495,3 +495,110 @@ test("sayfa geçişinde üst çubuk ve arama çubuğu içeriğin üstünde kalı
   expect(await groups()).not.toContain("old(site-header)");
   if (isMobile) await expect.poll(groups, { intervals: [20] }).toContain("group(mobile-bar)");
 });
+
+// Links that keyboard focus leaves completely behind the header or the call bar.
+async function coveredLinks(page: Page): Promise<string[]> {
+  const covered: string[] = [];
+  for (let i = 0; i < 45; i++) {
+    await page.keyboard.press("Tab");
+    if (i === 0) await page.waitForTimeout(300); // the skip link slides in
+    const name = await page.evaluate(() => {
+      const link = document.activeElement;
+      if (!link || link === document.body || link.closest("header, [class*='Consent']")) return "";
+      const fixed = getComputedStyle(link.parentElement!).position === "fixed";
+      const box = link.getBoundingClientRect();
+      const points = [box.top + 2, box.top + box.height / 2, box.bottom - 2];
+      const seen = points.some((y) => {
+        const top = document.elementFromPoint(box.left + box.width / 2, y);
+        return top && (link.contains(top) || top.contains(link));
+      });
+      return fixed || seen ? "" : link.textContent || link.className;
+    });
+    if (name) covered.push(name);
+  }
+  return covered;
+}
+
+test("klavye odağı arama çubuğunun altında kaybolmaz (BH-81)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "boyut elle verilir");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto("/hizmetler/rektal-ozon");
+  const reject = page.getByRole("button", { name: "Reddet" });
+  if (await reject.count()) await reject.click();
+  expect(await coveredLinks(page)).toEqual([]);
+});
+
+test("büyük yazı tipinde üst çubuk hekim adını kesmez (BH-82)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "boyut elle verilir");
+  const session = await page.context().newCDPSession(page);
+  for (const [font, width] of [[24, 1280], [20, 1040], [20, 360], [24, 390]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await session.send("Page.setFontSizes", { fontSizes: { standard: font } });
+    for (const y of [0, 600]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await page.waitForTimeout(700);
+      const box = await page.evaluate(() => {
+        const header = document.querySelector("header")!.getBoundingClientRect();
+        const logo = document.querySelector("header a")!.getBoundingClientRect();
+        return { above: header.top - logo.top, below: logo.bottom - header.bottom };
+      });
+      expect(Math.max(box.above, box.below), `${font}px, ${width}, ${y}`).toBeLessThanOrEqual(0);
+      const call = await page.locator("main a[href^='tel:']").first().boundingBox();
+      expect(call!.x + call!.width, `${font}px, ${width}`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test("çok alçak ekranda sayfanın çoğu okunur kalır (BH-83)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "boyut elle verilir");
+  await page.setViewportSize({ width: 320, height: 180 });
+  await page.goto("/hizmetler/rektal-ozon");
+  const reject = page.getByRole("button", { name: "Reddet" });
+  await reject.click();
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  const free = await page.evaluate(() => {
+    const bar = [...document.querySelectorAll<HTMLElement>("div")].find(
+      (element) => element.style.viewTransitionName === "mobile-bar",
+    )!;
+    const header = document.querySelector("header")!.getBoundingClientRect();
+    return bar.getBoundingClientRect().top - Math.max(0, header.bottom);
+  });
+  expect(free).toBeGreaterThan(90);
+});
+
+test("koyu bölümler kağıtta koyu yazıyla basılır (BH-84)", async ({ page }) => {
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+  const pale = await page.locator("main p, main h2, main h3, footer a, footer h2, footer p:not([aria-hidden])").evaluateAll(
+    (elements) =>
+      elements
+        .filter((element) => {
+          const [r, g, b] = getComputedStyle(element).color.match(/[\d.]+/g)!.map(Number);
+          return element.getClientRects().length > 0 && (r + g + b) / 3 > 150;
+        })
+        .map((element) => element.textContent),
+  );
+  expect(pale).toEqual([]);
+});
+
+test("yan tutulan telefonda isim kartı portreyi örtmez (BH-85)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "boyut elle verilir");
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto("/");
+  const image = await page.locator("main img").first().boundingBox();
+  const card = await page.locator("[class*='chip']").first().boundingBox();
+  expect(card!.y).toBeGreaterThanOrEqual(image!.y + image!.height - 1);
+});
+
+test("geri tuşu açık menüyü kapatır (BH-86)", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "menü düğmesi yalnız mobilde");
+  await page.goto("/#nedir");
+  await page.evaluate(() => (location.hash = "yontemler"));
+  const button = page.getByRole("button", { name: "Menü", exact: true });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await page.goBack();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+});

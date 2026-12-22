@@ -54,7 +54,7 @@
   --container-narrow: 760px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section-y: clamp(4.5rem, 9vw, 8.5rem);
-  --header-h: 76px;
+  --header-h: max(76px, 4.75rem); /* grows with a larger browser font */
 
   --radius-sm: 10px;
   --radius-md: 16px;

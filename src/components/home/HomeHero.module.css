@@ -179,6 +179,7 @@
     --btn-py: 0.85rem;
     --btn-px: 1.25rem;
     flex: 1 1 100%;
+    white-space: normal; /* the phone number, with a large browser font */
   }
 
   .frame {
@@ -204,5 +205,14 @@
   .chip {
     left: -2rem;
     bottom: 2.5rem;
+  }
+}
+
+/* Phone held sideways: the portrait is too low to carry the card. */
+@media (max-width: 899px) and (max-height: 500px) {
+  .chip {
+    position: static;
+    width: fit-content;
+    margin-top: 0.75rem;
   }
 }
