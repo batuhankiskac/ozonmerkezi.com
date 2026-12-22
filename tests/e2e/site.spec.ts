@@ -524,8 +524,7 @@ test("klavye odağı arama çubuğunun altında kaybolmaz (BH-81)", async ({ pag
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 640, height: 360 });
   await page.goto("/hizmetler/rektal-ozon");
-  const reject = page.getByRole("button", { name: "Reddet" });
-  if (await reject.count()) await reject.click();
+  await page.getByRole("button", { name: "Reddet" }).click();
   expect(await coveredLinks(page)).toEqual([]);
 });
 
@@ -555,8 +554,7 @@ test("çok alçak ekranda sayfanın çoğu okunur kalır (BH-83)", async ({ page
   test.skip(isMobile, "boyut elle verilir");
   await page.setViewportSize({ width: 320, height: 180 });
   await page.goto("/hizmetler/rektal-ozon");
-  const reject = page.getByRole("button", { name: "Reddet" });
-  await reject.click();
+  await page.getByRole("button", { name: "Reddet" }).click();
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   const free = await page.evaluate(() => {
     const bar = [...document.querySelectorAll<HTMLElement>("div")].find(
