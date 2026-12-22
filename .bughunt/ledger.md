@@ -121,6 +121,12 @@ stay short and the details go to the owner.
 | BH-76 | `src/lib/text.ts` | BND | Plain text turned 10<sup>9</sup> into 109 (from BH-70) and dropped ordinals such as "2. derece", now also on cards | fixed (medium) | `tests/article-markdown.test.tsx` |
 | BH-77 | `src/lib/markdown-media.ts` | BND | Text directly after a Markdown link in a citation became part of the address (from BH-72) | fixed (low) | `tests/article-markdown.test.tsx` |
 | - | `src/lib/article-markdown.ts` | - | 30,000 random documents compared with the old rendering (separate reviewer) | rejected (no other text lost) | - |
+| BH-78 | `src/app/(site)/page.tsx` | CONTRACT | The home page did not give the size of its share image, unlike the other pages | fixed (low) | `tests/search-preview.test.ts` |
+| BH-79 | `src/lib/schema.ts` | CONTRACT | Physician title given twice, and a property that MedicalTherapy does not have | fixed (low) | `tests/search-preview.test.ts` |
+| BH-80 | `src/lib/article-status.ts`, `makaleler/[id]/page.tsx` | BND | An article without a summary had no description, and an empty one in structured data | fixed (low) | `tests/search-preview.test.ts` |
+| - | `src/app/not-found.tsx` | CONTRACT | Unknown addresses carry the title and description of the home page | open question (page titles are not changed here) | - |
+| - | `src/data/services/references.ts` | CONTRACT | A gap inside an author name of one reference | open question (content) | - |
+| - | public and admin pages with 1,060 articles, approving among 60 drafts | PERF, CONC | Page times, free publication days | rejected (fast, no day used twice) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -161,3 +167,4 @@ the merged code, limited by time instead of by the stop rule.
 | 19 | second review of the diff of rounds 17 and 18, image flows | 6 | 5 | 0 | 1 |
 | 20 | ten realistic articles from the visitor's side (separate reviewer), clean install | 7 | 6 | 1 | 3 |
 | 21 | second review of the diff of rounds 19 and 20 | 6 | 6 | 0 | 3 |
+| 22 | search engine and link preview view of all pages (separate reviewer), large amount of content | 5 | 3 | 0 | 0 |
