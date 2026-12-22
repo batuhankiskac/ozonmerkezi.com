@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/image", () => ({ default: () => null }));
 
 import { articleDescription } from "@/lib/article-status";
+import { toArticle } from "@/lib/normalize";
 import { articleSchema, clinicSchema, serviceSchema } from "@/lib/schema";
 import { metadata } from "@/app/(site)/page";
 
@@ -43,4 +44,19 @@ describe("BH-80: article without a summary", () => {
   it("has no empty description in structured data", () => {
     expect(JSON.stringify(article(""))).not.toContain('"description"');
   });
+});
+
+it("BH-80: the article page uses that description in its metadata and structured data", async () => {
+  const doc = toArticle("a", { title: "A", content: "Ozon **tedavisi** nedir.", slug: "a" });
+  vi.doMock("@/lib/content", () => ({
+    articlePath: () => "/makaleler/a",
+    getArticle: async () => doc,
+    getArticles: async () => [doc],
+    resolveArticleParam: async () => ({ id: "a", slug: "a", redirectTo: null }),
+  }));
+  const page = await import("@/app/(site)/makaleler/[id]/page");
+  const props = { params: Promise.resolve({ id: "a" }) } as Parameters<typeof page.generateMetadata>[0];
+  expect((await page.generateMetadata(props)).description).toBe("Ozon tedavisi nedir.");
+  const element = await page.default(props);
+  expect(JSON.stringify(element.props.schema)).toContain('"description":"Ozon tedavisi nedir."');
 });

@@ -133,6 +133,11 @@ stay short and the details go to the owner.
 | BH-84 | `src/styles/layout.module.css` | CONTRACT | Dark sections, among them the contraindications, were printed in pale grey on white (missed in BH-42) | fixed (medium) | `tests/e2e/site.spec.ts` |
 | BH-85 | `HomeHero.module.css` | BND | On a phone held sideways the name card covered the face in the portrait | fixed (low) | `tests/e2e/site.spec.ts` |
 | BH-86 | `Header.tsx` | STATE | Back changed the address behind an open mobile menu and left the menu open | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-87 | `SamePageLinkScroll.tsx` | STATE | After a link inside the page (contents list, footnote, skip link) and a visit to another page, Back changed the address but not the page | fixed (medium) | `tests/e2e/site.spec.ts` |
+| BH-88 | `AnalyticsConsent.module.css` | STATE | On very low screens the consent card covered the open menu (side effect of BH-83) | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-89 | `src/lib/article-markdown.ts` | BND | "CO**2** düzeyi" showed its asterisks (side effect of BH-75) | fixed (low) | `tests/article-markdown.test.tsx` |
+| - | approval page: `ApprovalNotice.tsx`, `ApprovalActions.tsx`, `PendingCount.tsx`, focus after a refused save | - | BH-60 to 62, 66 and 68 are only partly guarded by automatic tests | known gap (checked in a browser; needs a DOM library or a test database) | - |
+| - | complete pull request: 42 addresses crawled on the old and the new build | CONTRACT | Changed titles, addresses or headings | rejected (none) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -175,3 +180,4 @@ the merged code, limited by time instead of by the stop rule.
 | 21 | second review of the diff of rounds 19 and 20 | 6 | 6 | 0 | 3 |
 | 22 | search engine and link preview view of all pages (separate reviewer), large amount of content | 5 | 3 | 0 | 0 |
 | 23 | files that no earlier round had named (separate reviewer) | 6 | 6 | 0 | 4 |
+| 24 | complete diff of pull request 2 (separate reviewer), strength of its tests | 3 | 3 | 0 | 1 |

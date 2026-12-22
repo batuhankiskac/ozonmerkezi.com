@@ -65,6 +65,13 @@ describe.each([
     expect(performance.now() - start).toBeLessThan(5000);
   });
 
+  // BH-89: side effect of BH-75
+  it("still formats a number at the end of a word", () => {
+    expect(render("CO**2** düzeyi, B**12** eksikliği, HbA**1c** değeri, SpO*2* düzeyi")).toContain(
+      "CO<strong>2</strong> düzeyi, B<strong>12</strong> eksikliği, HbA<strong>1c</strong> değeri, SpO<em>2</em> düzeyi",
+    );
+  });
+
   it("leaves code and addresses alone", () => {
     expect(render("`2*1 ve 1*1`")).toContain("<code>2*1 ve 1*1</code>");
     expect(render("https://x.org/a?q=2*1&r=1*1")).toContain("q=2*1&amp;r=1*1");

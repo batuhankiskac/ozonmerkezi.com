@@ -142,8 +142,11 @@
 
 /* At 300-400% zoom the card needs the height of the call bar as well. */
 @media (max-height: 300px) {
+  .banner:not(.dialog, [inert]) {
+    z-index: 60; /* but not above the open menu, which makes the card inert */
+  }
+
   .banner:not(.dialog) {
-    z-index: 60;
     bottom: 0.5rem;
     max-height: calc(100dvh - 1rem);
   }

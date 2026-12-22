@@ -22,8 +22,8 @@ const MARKER: Record<string, string> = { emphasis: "*", strong: "**" };
 
 // "2*1 ... 1*1" and "20 ml*10 ... 40 ml*5" are doses, not emphasis: the signs
 // would disappear and leave "21 ... 11". True if a marker stands between digits,
-// or if emphasis would begin inside a word and a digit touches a marker. A digit
-// before the closing one alone is no sign: "**20**lik" is emphasis.
+// or if both stand inside words and a digit touches one of them. "**20**lik" and
+// "CO**2** düzeyi" are emphasis: one marker is at the edge of a word.
 function isMultiplication(node: MdNode, source: string): boolean {
   const marker = MARKER[node.type];
   const start = node.position?.start.offset;
@@ -35,7 +35,8 @@ function isMultiplication(node: MdNode, source: string): boolean {
   const closing = sides(end - marker.length);
   const isDigit = (char: string) => DIGIT.test(char);
   if (opening.every(isDigit) || closing.every(isDigit)) return true;
-  return opening.every((char) => WORD.test(char)) && [...opening, ...closing].some(isDigit);
+  const around = [...opening, ...closing];
+  return around.every((char) => WORD.test(char)) && around.some(isDigit);
 }
 
 // Only these tags, without attributes. Others stay visible as text.

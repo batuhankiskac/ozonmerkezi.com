@@ -569,7 +569,8 @@ test("çok alçak ekranda sayfanın çoğu okunur kalır (BH-83)", async ({ page
 test("koyu bölümler kağıtta koyu yazıyla basılır (BH-84)", async ({ page }) => {
   await page.goto("/");
   await page.emulateMedia({ media: "print" });
-  const pale = await page.locator("main p, main h2, main h3, footer a, footer h2, footer p:not([aria-hidden])").evaluateAll(
+  // Polled, because links change their colour with a transition.
+  const pale = () => page.locator("main p, main h2, main h3, footer a, footer h2, footer p:not([aria-hidden])").evaluateAll(
     (elements) =>
       elements
         .filter((element) => {
@@ -578,7 +579,7 @@ test("koyu bölümler kağıtta koyu yazıyla basılır (BH-84)", async ({ page 
         })
         .map((element) => element.textContent),
   );
-  expect(pale).toEqual([]);
+  await expect.poll(pale).toEqual([]);
 });
 
 test("yan tutulan telefonda isim kartı portreyi örtmez (BH-85)", async ({ page, isMobile }) => {
@@ -599,4 +600,40 @@ test("geri tuşu açık menüyü kapatır (BH-86)", async ({ page, isMobile }) =
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await page.goBack();
   await expect(button).toHaveAttribute("aria-expanded", "false");
+});
+
+test("sayfa içi bağlantıdan sonra geri tuşu doğru sayfayı açar (BH-87)", async ({ page }) => {
+  await page.goto("/iletisim");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter"); // "İçeriğe atla"
+  await expect(page).toHaveURL(/#main-content$/);
+  await page.locator("header a").first().click();
+  await expect(page.locator("h1")).toContainText("Medikal Ozon");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/iletisim#main-content$/);
+  await expect(page.locator("h1")).not.toContainText("Medikal Ozon");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/iletisim$/);
+});
+
+test("alçak ekranda çerez kartı açık menüyü örtmez (BH-88)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "boyut elle verilir");
+  await page.setViewportSize({ width: 667, height: 290 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  const box = (await page.getByRole("button", { name: "Kabul Et" }).boundingBox())!;
+  await page.getByRole("button", { name: "Menü", exact: true }).click();
+  await page.waitForTimeout(600);
+  const inMenu = await page.evaluate(
+    ([x, y]) => Boolean(getComputedStyle(document.elementsFromPoint(x, y)[0].closest("#primary-navigation")!)),
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(inMenu).toBe(true);
+  const layers = await page.evaluate(() => {
+    const card = [...document.querySelectorAll<HTMLElement>("[inert]")].find((element) =>
+      element.textContent?.includes("Kabul Et"),
+    )!;
+    return [card, document.querySelector("header")!].map((element) => Number(getComputedStyle(element).zIndex));
+  });
+  expect(layers[0]).toBeLessThan(layers[1]);
 });
