@@ -8,11 +8,6 @@
   font-size: 1.15rem;
 }
 
-/* Wide tables scroll on their own on a phone; the page does not. */
-.scroll {
-  overflow-x: auto;
-}
-
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -28,8 +23,9 @@
 
 .table th:first-child,
 .table td:first-child {
+  min-width: 9rem;
   text-align: left;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .legend {
@@ -51,5 +47,187 @@
 .legend dd {
   display: inline;
   margin: 0;
+  color: var(--color-text-light, #555);
+}
+
+.page {
+  overflow-x: hidden;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.subheading {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--color-text-light, #555);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.chip,
+.chipActive {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-line-strong, rgba(0, 0, 0, 0.26));
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.chipActive {
+  background: var(--color-primary, #1f3d33);
+  border-color: var(--color-primary, #1f3d33);
+  color: var(--color-on-primary, #fff);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.card {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.cardLabel {
+  font-size: 0.85rem;
+  color: var(--color-text-light, #555);
+}
+
+.cardValue {
+  margin: 0.25rem 0;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cardChange {
+  font-size: 0.82rem;
+}
+
+.up {
+  color: #1b6b3a;
+}
+
+.down {
+  color: #a32a2a;
+}
+
+.same,
+.changeNone,
+.changeBase {
+  color: var(--color-text-light, #555);
+}
+
+.table th.groupHead {
+  text-align: center;
+}
+
+.table .subRow th {
+  white-space: nowrap;
+}
+
+.table .subRow th:first-child {
+  min-width: 0;
+  text-align: right;
+}
+
+.pageLink {
+  color: var(--color-primary, #1f3d33);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pagePath {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-light, #555);
+}
+
+.table td:first-child {
+  min-width: 12rem;
+}
+
+.table th {
+  vertical-align: bottom;
+}
+
+.chart {
+  margin: 0 0 0.5rem;
+}
+
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 8rem;
+  padding: 0.25rem;
+  border-bottom: 1px solid var(--color-line-strong, rgba(0, 0, 0, 0.26));
+  background: var(--color-surface, #fff);
+}
+
+.col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.barTrack {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.bar {
+  width: 100%;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-primary, #1f3d33);
+}
+
+.barValue {
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.axis {
+  display: flex;
+  gap: 2px;
+  padding: 0 0.25rem;
+}
+
+.axisLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: var(--color-text-light, #555);
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
   color: var(--color-text-light, #555);
 }

@@ -3,8 +3,8 @@
 import {
   bareHost,
   classifySource,
-  type ContactEventName,
   type ContactSource,
+  type PayloadEventName,
 } from "./contact-stats";
 
 const ENDPOINT = "/api/olcum";
@@ -14,10 +14,13 @@ const LANDING_KEY = "olcum_landing";
 interface SourceInfo {
   source: ContactSource;
   campaign?: string;
+  // Page where the visit started; unknown for a tab opened from this site.
+  entry?: string;
 }
 
 let memorySource: SourceInfo | null = null;
 let memoryLanded = false;
+let lastViewPath = "";
 
 function readStore(key: string): string | null {
   try {
@@ -35,12 +38,24 @@ function writeStore(key: string, value: string) {
   }
 }
 
+// A link of this site opened in a new tab: the visit began in the first tab.
+function sameSiteReferrer(info: SourceInfo): boolean {
+  if (info.source !== "direct" || !document.referrer) return false;
+  try {
+    return bareHost(new URL(document.referrer).hostname) === bareHost(window.location.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function currentSource(): SourceInfo {
-  return classifySource(
+  const info: SourceInfo = classifySource(
     window.location.search,
     document.referrer,
     window.location.hostname,
   );
+  if (!sameSiteReferrer(info)) info.entry = window.location.pathname;
+  return info;
 }
 
 // An ad clicked in a tab that already visited the site starts a new visit.
@@ -79,18 +94,19 @@ function getSource(): SourceInfo {
 
 // A site link opened in a new tab: the visit was already counted in the first.
 function continuesVisit(): boolean {
-  if (getSource().source !== "direct" || !document.referrer) return false;
-  return bareHost(new URL(document.referrer).hostname) === bareHost(window.location.hostname);
+  return sameSiteReferrer(getSource());
 }
 
-export function sendContactEvent(event: ContactEventName) {
+export function sendContactEvent(event: PayloadEventName, path = window.location.pathname) {
   try {
-    const { source, campaign } = getSource();
+    const { source, campaign, entry } = getSource();
+    const clicked = event === "phone" || event === "whatsapp";
     const body = JSON.stringify({
       event,
       source,
       ...(campaign ? { campaign } : {}),
-      path: window.location.pathname,
+      ...(clicked && entry ? { entry } : {}),
+      path,
     });
     if (
       typeof navigator.sendBeacon === "function" &&
@@ -121,4 +137,16 @@ export function trackLandingOnce() {
   } catch {
     // Sayaç hiçbir zaman sayfayı bozmamalı.
   }
+}
+
+// One count for every page that is shown, also after a client-side navigation.
+export function trackPageView(path = window.location.pathname) {
+  // A page the browser loads in advance may never be shown.
+  if ((document as Document & { prerendering?: boolean }).prerendering) {
+    document.addEventListener("prerenderingchange", () => trackPageView(path), { once: true });
+    return;
+  }
+  if (path === lastViewPath) return;
+  lastViewPath = path;
+  sendContactEvent("view", path);
 }

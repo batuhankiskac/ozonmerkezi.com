@@ -83,3 +83,41 @@ describe("oversized bodies", () => {
     expect(mocks.set).not.toHaveBeenCalled();
   });
 });
+
+describe("page views, entry page and hour (olcum detail)", () => {
+  const post = (body: object) => send("", { body: JSON.stringify(body) });
+
+  it("counts a view of a real page without touching the visit totals", async () => {
+    await post({ event: "view", source: "organic", path: "/makaleler/ozon-nedir?x=1" });
+    expect(written()).toEqual({ date: expect.any(String), views: { "%2Fmakaleler%2Fozon-nedir": 1 } });
+  });
+
+  it("stores nothing for a view of an unknown address", async () => {
+    await post({ event: "view", source: "organic", path: "/yok" });
+    expect(mocks.set).not.toHaveBeenCalled();
+  });
+
+  it("stores the entry page of a visit with its source, and the hour", async () => {
+    await post({ event: "landing", source: "ads", campaign: "5", path: "/makaleler/ozon-nedir" });
+    expect(written()).toMatchObject({
+      totals: { "ads.landing": 1 },
+      entries: { "%2Fmakaleler%2Fozon-nedir": { ads: 1 } },
+    });
+    const hours = (written() as { hours: Record<string, unknown> }).hours;
+    expect(Object.keys(hours)).toHaveLength(1);
+    expect(Object.keys(hours)[0]).toMatch(/^([01]\d|2[0-3])$/);
+  });
+
+  it("credits a click to a real entry page and drops an unknown one", async () => {
+    await post({ event: "whatsapp", source: "organic", path: "/iletisim", entry: "/makaleler/ozon-nedir" });
+    expect(written()).toMatchObject({ entries: { "%2Fmakaleler%2Fozon-nedir": { whatsapp: 1 } } });
+    await post({ event: "whatsapp", source: "organic", path: "/iletisim", entry: "/uydurma" });
+    expect(written()).not.toHaveProperty("entries");
+  });
+
+  it("still accepts the old payload without an entry page", async () => {
+    await post({ event: "phone", source: "ads", path: "/iletisim" });
+    expect(written()).toMatchObject({ totals: { "ads.phone": 1 }, pages: { "%2Filetisim": { phone: 1 } } });
+    expect(written()).not.toHaveProperty("entries");
+  });
+});

@@ -1,8 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { contactMethod, pushDataLayer } from "@/lib/analytics";
-import { sendContactEvent, trackLandingOnce } from "@/lib/contact-beacon";
+import { sendContactEvent, trackLandingOnce, trackPageView } from "@/lib/contact-beacon";
 
 const DEDUPE_MS = 1500;
 
@@ -10,6 +11,8 @@ const DEDUPE_MS = 1500;
 // GTM yalnız kabul edildikten sonra yüklendiği için analiz tarafında gate edilir.
 // Ayrıca anonim, birleşik sayaç (/api/olcum) consent'ten bağımsız çalışır.
 export default function ContactClickTracker() {
+  const pathname = usePathname();
+
   useEffect(() => {
     trackLandingOnce();
 
@@ -41,6 +44,11 @@ export default function ContactClickTracker() {
     return () =>
       document.removeEventListener("click", handleClick, { capture: true });
   }, []);
+
+  // Runs for the first page and after every client-side navigation.
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
 
   return null;
 }

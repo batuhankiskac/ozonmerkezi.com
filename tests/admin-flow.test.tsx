@@ -60,7 +60,7 @@ it("BH-65: a video address without https:// reaches the server, which accepts it
 });
 
 it("wide measurement tables scroll inside the page, not with it", () => {
-  const page = source("app/admin/olcum/page.tsx");
+  const page = source("app/admin/olcum/OlcumView.tsx");
   expect(page.match(/<table/g)).toHaveLength(page.match(/className=\{styles\.scroll\}/g)?.length ?? 0);
 });
 

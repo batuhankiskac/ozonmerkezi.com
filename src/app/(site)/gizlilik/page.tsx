@@ -104,6 +104,8 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Anonim sayım:</strong> Çerez tercihinizden bağımsız olarak
                   yalnızca günlük toplam sayılar tutulur: sayfaya gelen ziyaret sayısı,
+                  her sayfanın kaç kez görüntülendiği, ziyaretin başladığı sayfa,
+                  ziyaretlerin ve tıklamaların günün hangi saatinde olduğu,
                   telefon ve WhatsApp bağlantısı tıklama sayısı, tıklamanın yapıldığı
                   sayfanın adresi, ziyaretin genel kaynağı (reklam, arama, sosyal medya,
                   bağlantı veren site veya doğrudan) ve reklamdan gelindiyse reklam

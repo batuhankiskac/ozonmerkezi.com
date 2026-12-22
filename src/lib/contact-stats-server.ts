@@ -7,6 +7,8 @@ import { SITE_URL } from "./site";
 import {
   buildIncrementData,
   istanbulDate,
+  istanbulHour,
+  periodDates,
   summarize,
   type ContactEventPayload,
   type ContactSummary,
@@ -27,24 +29,30 @@ export async function recordContactEvent(
   if (!db) return;
   const date = istanbulDate(now);
   // Only real pages become field names, which keeps the daily document bounded.
-  const includePage =
-    payload.event !== "landing" && (await isPublicPath(payload.path));
+  const landing = payload.event === "landing";
+  const includePage = !landing && (await isPublicPath(payload.path));
+  if (payload.event === "view" && !includePage) return;
+  const entry = landing ? payload.path : payload.entry;
+  const includeEntry = Boolean(entry) && (await isPublicPath(entry as string));
   await db
     .collection(COLLECTION)
     .doc(docId(date))
     .set(
-      buildIncrementData(payload, date, FieldValue.increment(1), includePage),
+      buildIncrementData(payload, date, FieldValue.increment(1), {
+        hour: istanbulHour(now),
+        includePage,
+        includeEntry,
+      }),
       { merge: true },
     );
 }
 
-export async function readContactSummary(days = 30): Promise<ContactSummary> {
+// Summary of `days` days; skip = days gives the period before.
+export async function readContactSummary(days = 30, skip = 0): Promise<ContactSummary> {
   const db = getAdminDb();
   if (!db) return summarize([]);
-  const refs = Array.from({ length: days }, (_, i) =>
-    db
-      .collection(COLLECTION)
-      .doc(docId(istanbulDate(new Date(Date.now() - i * 86_400_000)))),
+  const refs = periodDates(days, skip).map((date) =>
+    db.collection(COLLECTION).doc(docId(date)),
   );
   const snaps = await db.getAll(...refs);
   return summarize(snaps.filter((d) => d.exists).map((d) => d.data() as DayDoc));

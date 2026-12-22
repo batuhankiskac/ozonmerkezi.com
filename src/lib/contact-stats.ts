@@ -2,6 +2,8 @@
 // Kişisel veri veya ziyaretçi başına değer içermez; yalnız toplam sayılar tutulur.
 
 export const CONTACT_EVENTS = ["landing", "phone", "whatsapp"] as const;
+// "view" counts a shown page; it is never part of the visit totals.
+export const PAYLOAD_EVENTS = [...CONTACT_EVENTS, "view"] as const;
 export const CONTACT_SOURCES = [
   "ads",
   "organic",
@@ -12,13 +14,16 @@ export const CONTACT_SOURCES = [
 ] as const;
 
 export type ContactEventName = (typeof CONTACT_EVENTS)[number];
+export type PayloadEventName = (typeof PAYLOAD_EVENTS)[number];
 export type ContactSource = (typeof CONTACT_SOURCES)[number];
 
 export interface ContactEventPayload {
-  event: ContactEventName;
+  event: PayloadEventName;
   source: ContactSource;
   campaign?: string;
   path: string;
+  // Page where the visit started; sent with clicks, optional for old pages.
+  entry?: string;
 }
 
 export const MAX_BODY_BYTES = 1024;
@@ -80,16 +85,19 @@ export function cleanPath(value: unknown): string | null {
 
 export function validatePayload(body: unknown): ContactEventPayload | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return null;
-  const { event, source, campaign, path } = body as Record<string, unknown>;
-  if (!CONTACT_EVENTS.includes(event as ContactEventName)) return null;
+  const { event, source, campaign, path, entry } = body as Record<string, unknown>;
+  if (!PAYLOAD_EVENTS.includes(event as PayloadEventName)) return null;
   if (!CONTACT_SOURCES.includes(source as ContactSource)) return null;
   const cleaned = cleanPath(path);
   if (!cleaned) return null;
   const result: ContactEventPayload = {
-    event: event as ContactEventName,
+    event: event as PayloadEventName,
     source: source as ContactSource,
     path: cleaned,
   };
+  // A bad entry page only loses the entry; the event itself is still counted.
+  const cleanedEntry = cleanPath(entry);
+  if (cleanedEntry) result.entry = cleanedEntry;
   if (campaign !== undefined && campaign !== null) {
     if (typeof campaign !== "string" || !/^\d{1,20}$/.test(campaign)) {
       return null;
@@ -122,14 +130,36 @@ export function istanbulDate(date: Date): string {
   }).format(date);
 }
 
-// set(..., { merge: true }) ile yazılacak artırım nesnesi. includePage false ise
-// (sitede olmayan yol) tıklama yalnız toplamlarda sayılır.
+// Europe/Istanbul hour of the day as "00".."23".
+export function istanbulHour(date: Date): string {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Istanbul",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+  return hour.padStart(2, "0");
+}
+
+// set(..., { merge: true }) ile yazılacak artırım nesnesi.
+// views: page views per page (not part of the visit totals).
+// entries: per page where a visit began: visits by source plus the phone and
+// WhatsApp clicks of those visits. hours: visits and clicks per hour of the day.
+// The caller leaves out what is not a real page (includePage, includeEntry).
 export function buildIncrementData<T>(
   payload: ContactEventPayload,
   date: string,
   inc: T,
-  includePage = true,
+  {
+    hour,
+    includePage = true,
+    includeEntry = true,
+  }: { hour?: string; includePage?: boolean; includeEntry?: boolean } = {},
 ): Record<string, unknown> {
+  if (payload.event === "view") {
+    return includePage
+      ? { date, views: { [encodePathKey(payload.path)]: inc } }
+      : { date };
+  }
   const data: Record<string, unknown> = {
     date,
     totals: { [`${payload.source}.${payload.event}`]: inc },
@@ -140,16 +170,30 @@ export function buildIncrementData<T>(
   if (includePage && payload.event !== "landing") {
     data.pages = { [encodePathKey(payload.path)]: { [payload.event]: inc } };
   }
+  const landing = payload.event === "landing";
+  const entry = landing ? payload.path : payload.entry;
+  if (entry && includeEntry) {
+    data.entries = {
+      [encodePathKey(entry)]: { [landing ? payload.source : payload.event]: inc },
+    };
+  }
+  if (hour) data.hours = { [hour]: { [payload.event]: inc } };
   return data;
 }
 
 // ---- Yönetim paneli toplulaştırması ----
 
+type Counts<K extends string> = Partial<Record<K, number>>;
+
 export interface DayDoc {
   date?: string;
   totals?: Record<string, number>;
-  campaigns?: Record<string, Partial<Record<ContactEventName, number>>>;
-  pages?: Record<string, Partial<Record<ContactEventName, number>>>;
+  campaigns?: Record<string, Counts<ContactEventName>>;
+  pages?: Record<string, Counts<ContactEventName>>;
+  // Fields below exist only in days counted after the page detail was added.
+  views?: Record<string, number>;
+  entries?: Record<string, Counts<ContactSource | "phone" | "whatsapp">>;
+  hours?: Record<string, Counts<ContactEventName>>;
 }
 
 export interface CountRow {
@@ -158,15 +202,42 @@ export interface CountRow {
   whatsapp: number;
 }
 
+export interface PageRow {
+  path: string;
+  views: number;
+  // Visits that began on this page, by where they came from.
+  organic: number;
+  ads: number;
+  other: number;
+  // Clicks made on this page.
+  phone: number;
+  whatsapp: number;
+  // Clicks made by visits that began on this page.
+  entryPhone: number;
+  entryWhatsapp: number;
+}
+
+export type DayRow = { date: string; views: number } & CountRow;
+
 export interface ContactSummary {
   sources: Record<ContactSource, CountRow>;
+  total: CountRow;
+  views: number;
   campaigns: Array<{ id: string } & CountRow>;
-  pages: Array<{ path: string; phone: number; whatsapp: number }>;
-  days: Array<{ date: string } & CountRow>;
+  pages: PageRow[];
+  days: DayRow[];
+  // 24 entries, hour "00" first.
+  hours: CountRow[];
+  // 7 entries, Monday first.
+  weekdays: Array<{ views: number } & CountRow>;
+  // First day with page, entry or hour counts; earlier days have none.
+  detailFrom: string | null;
 }
 
 const emptyRow = (): CountRow => ({ landing: 0, phone: 0, whatsapp: 0 });
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const isMap = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
 export function contactRate(row: CountRow): number {
   return row.landing > 0
@@ -174,16 +245,45 @@ export function contactRate(row: CountRow): number {
     : 0;
 }
 
+const emptyPage = (path: string): PageRow => ({
+  path,
+  views: 0,
+  organic: 0,
+  ads: 0,
+  other: 0,
+  phone: 0,
+  whatsapp: 0,
+  entryPhone: 0,
+  entryWhatsapp: 0,
+});
+
+// Monday = 0 ... Sunday = 6 for a YYYY-MM-DD date.
+function weekdayIndex(date: string): number | null {
+  const time = Date.parse(`${date}T12:00:00Z`);
+  return Number.isNaN(time) ? null : (new Date(time).getUTCDay() + 6) % 7;
+}
+
 export function summarize(docs: DayDoc[]): ContactSummary {
   const sources = Object.fromEntries(
     CONTACT_SOURCES.map((s) => [s, emptyRow()]),
   ) as Record<ContactSource, CountRow>;
+  const total = emptyRow();
+  let views = 0;
   const campaigns = new Map<string, CountRow>();
-  const pages = new Map<string, { phone: number; whatsapp: number }>();
-  const days: ContactSummary["days"] = [];
+  const pages = new Map<string, PageRow>();
+  const page = (key: string) => {
+    const path = decodePathKey(key);
+    const row = pages.get(path) ?? emptyPage(path);
+    pages.set(path, row);
+    return row;
+  };
+  const days: DayRow[] = [];
+  const hours = Array.from({ length: 24 }, emptyRow);
+  const weekdays = Array.from({ length: 7 }, () => ({ views: 0, ...emptyRow() }));
+  let detailFrom: string | null = null;
 
   for (const doc of docs) {
-    const day = { date: doc.date ?? "", ...emptyRow() };
+    const day: DayRow = { date: doc.date ?? "", views: 0, ...emptyRow() };
     for (const source of CONTACT_SOURCES) {
       for (const event of CONTACT_EVENTS) {
         const n = num(doc.totals?.[`${source}.${event}`]);
@@ -197,25 +297,114 @@ export function summarize(docs: DayDoc[]): ContactSummary {
       campaigns.set(id, acc);
     }
     for (const [key, row] of Object.entries(doc.pages ?? {})) {
-      const path = decodePathKey(key);
-      const acc = pages.get(path) ?? { phone: 0, whatsapp: 0 };
+      const acc = page(key);
       acc.phone += num(row?.phone);
       acc.whatsapp += num(row?.whatsapp);
-      pages.set(path, acc);
     }
+    const viewMap = isMap(doc.views) ? doc.views : {};
+    for (const [key, n] of Object.entries(viewMap)) {
+      page(key).views += num(n);
+      day.views += num(n);
+    }
+    const entryMap = isMap(doc.entries) ? doc.entries : {};
+    for (const [key, row] of Object.entries(entryMap)) {
+      const acc = page(key);
+      acc.organic += num(row?.organic);
+      acc.ads += num(row?.ads);
+      acc.other +=
+        num(row?.social) + num(row?.sister) + num(row?.direct) + num(row?.other);
+      acc.entryPhone += num(row?.phone);
+      acc.entryWhatsapp += num(row?.whatsapp);
+    }
+    const hourMap = isMap(doc.hours) ? doc.hours : {};
+    for (const [hour, row] of Object.entries(hourMap)) {
+      const index = Number(hour);
+      if (!Number.isInteger(index) || index < 0 || index > 23) continue;
+      for (const event of CONTACT_EVENTS) hours[index][event] += num(row?.[event]);
+    }
+    if (
+      day.date &&
+      (Object.keys(viewMap).length || Object.keys(entryMap).length || Object.keys(hourMap).length) &&
+      (!detailFrom || day.date < detailFrom)
+    ) {
+      detailFrom = day.date;
+    }
+    const weekday = weekdayIndex(day.date);
+    if (weekday !== null) {
+      for (const event of CONTACT_EVENTS) weekdays[weekday][event] += day[event];
+      weekdays[weekday].views += day.views;
+    }
+    for (const event of CONTACT_EVENTS) total[event] += day[event];
+    views += day.views;
     days.push(day);
   }
 
   const clicks = (r: { phone: number; whatsapp: number }) => r.phone + r.whatsapp;
+  const entries = (r: PageRow) => r.organic + r.ads + r.other;
   return {
     sources,
+    total,
+    views,
     campaigns: [...campaigns].map(([id, r]) => ({ id, ...r })).sort(
       (a, b) => clicks(b) - clicks(a) || b.landing - a.landing,
     ),
-    pages: [...pages]
-      .map(([path, r]) => ({ path, ...r }))
-      .sort((a, b) => clicks(b) - clicks(a))
-      .slice(0, 10),
+    pages: [...pages.values()].sort(
+      (a, b) =>
+        b.views - a.views ||
+        entries(b) - entries(a) ||
+        clicks(b) - clicks(a) ||
+        a.path.localeCompare(b.path),
+    ),
     days: days.sort((a, b) => b.date.localeCompare(a.date)),
+    hours,
+    weekdays,
+    detailFrom,
   };
+}
+
+// ---- Period, filters and comparison for the admin page ----
+
+export const PERIODS = [7, 30, 90] as const;
+export const DEFAULT_PERIOD = 30;
+
+export function parsePeriod(value: unknown): number {
+  const n = Number(Array.isArray(value) ? value[0] : value);
+  return (PERIODS as readonly number[]).includes(n) ? n : DEFAULT_PERIOD;
+}
+
+export const PAGE_GROUPS = ["makale", "hizmet", "diger"] as const;
+export type PageGroup = (typeof PAGE_GROUPS)[number];
+
+export function pageGroup(path: string): PageGroup {
+  if (path.startsWith("/makaleler/")) return "makale";
+  if (path.startsWith("/hizmetler/")) return "hizmet";
+  return "diger";
+}
+
+// null means no filter (all pages).
+export function parseGroup(value: unknown): PageGroup | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return (PAGE_GROUPS as readonly string[]).includes(v as string) ? (v as PageGroup) : null;
+}
+
+// Percentage change against the previous period; null when there is nothing to compare.
+export function changePercent(current: number, previous: number): number | null {
+  if (!(previous > 0)) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+// Calendar days (YYYY-MM-DD) of a period, newest first. skip moves it back by
+// whole periods' worth of days, e.g. skip = days gives the previous period.
+export function periodDates(days: number, skip = 0, now = new Date()): string[] {
+  return Array.from({ length: days }, (_, i) =>
+    istanbulDate(new Date(now.getTime() - (i + skip) * 86_400_000)),
+  );
+}
+
+// Oldest first, with days that have no document shown as zeros.
+export function fillDays(days: DayRow[], dates: string[]): DayRow[] {
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  return [...dates]
+    .sort()
+    .map((date) => byDate.get(date) ?? { date, views: 0, ...emptyRow() });
 }
