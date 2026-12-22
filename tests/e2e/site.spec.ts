@@ -112,7 +112,8 @@ test("gizlilik sayfası KVKK metnini ve veri sorumlusunu gösterir", async ({
       name: "Gizlilik ve Çerez Politikası / KVKK Aydınlatma Metni",
     }),
   ).toBeVisible();
-  await expect(page.getByText("Bu metin bir şablondur.")).toBeVisible();
+  await expect(page.getByText("Bu metin bir şablondur.")).toHaveCount(0);
+  await expect(page.getByText("kampanyasının numarası")).toBeVisible();
 });
 
 test("consent varsayılanı reddedilmiş başlar; GTM kabul edilene kadar yüklenmez", async ({

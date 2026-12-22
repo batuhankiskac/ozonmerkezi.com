@@ -47,6 +47,8 @@ const firebaseStoragePathname = storageBucket
 const nextConfig: NextConfig = {
   // Sunucu teknolojisini "x-powered-by" başlığıyla duyurmaz.
   poweredByHeader: false,
+  // Keeps 404 pages of made-up addresses off the disk (see the file).
+  cacheHandler: path.resolve(__dirname, "cache-handler.mjs"),
   // Üst dizindeki lockfile'ın Turbopack kökünü yanlış seçmesini önler.
   turbopack: {
     root: path.resolve(__dirname),

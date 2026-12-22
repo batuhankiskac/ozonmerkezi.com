@@ -30,7 +30,6 @@ const TOC = [
   { id: "haklariniz", label: "8. KVKK kapsamındaki haklarınız (m.11)" },
 ];
 
-// Metin taslaktır; yayımlanmadan önce bir avukat tarafından gözden geçirilmelidir.
 export default function PrivacyPage() {
   return (
     <main id="main-content" className={styles.page}>
@@ -104,11 +103,13 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Anonim sayım:</strong> Çerez tercihinizden bağımsız olarak
-                  yalnızca toplam sayılar tutulur: sayfaya gelen ziyaret sayısı, telefon
-                  ve WhatsApp bağlantısı tıklama sayısı ve ziyaretin genel kaynağı
-                  (reklam, arama, sosyal medya, bağlantı veren site veya doğrudan). Bu sayım için çerez yerleştirilmez; IP
-                  adresi, cihaz bilgisi veya sizi tanımlayan herhangi bir veri
-                  kaydedilmez ve üçüncü taraflarla paylaşılmaz.
+                  yalnızca günlük toplam sayılar tutulur: sayfaya gelen ziyaret sayısı,
+                  telefon ve WhatsApp bağlantısı tıklama sayısı, tıklamanın yapıldığı
+                  sayfanın adresi, ziyaretin genel kaynağı (reklam, arama, sosyal medya,
+                  bağlantı veren site veya doğrudan) ve reklamdan gelindiyse reklam
+                  kampanyasının numarası. Bu sayım için çerez yerleştirilmez; IP adresi,
+                  cihaz bilgisi veya sizi tanımlayan herhangi bir veri kaydedilmez ve
+                  üçüncü taraflarla paylaşılmaz.
                 </li>
                 <li>
                   <strong>Analiz ve reklam çerezleri:</strong> Google Tag Manager,
@@ -280,12 +281,6 @@ export default function PrivacyPage() {
                 Verileri Koruma Kurulu&apos;na şikâyette bulunabilirsiniz.
               </p>
             </section>
-
-            <p className={styles.notice} data-reveal>
-              Bu metin bir şablondur. Yayımlanmadan önce veri sorumlusunun durumu,
-              kullanılan hizmetler ve ilgili mevzuat bakımından bir avukat tarafından
-              incelenmeli ve gerekirse güncellenmelidir.
-            </p>
           </div>
         </div>
       </div>
