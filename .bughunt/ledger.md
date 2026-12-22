@@ -110,6 +110,13 @@ stay short and the details go to the owner.
 | BH-68 | `ArticlePreview.module.css`, `onay.module.css`, `AdminActionForm.tsx`, `PendingCount.tsx` | STATE | Code blocks widened the approval page, a refused save lost the focus, and the menu number could stay old (rest of BH-60, 62, 64) | fixed (low) | browser check |
 | - | `src/lib/contact-beacon.ts` | STATE | A call from a site link opened in a new tab counts as "direct", also after an ad | open question (needs data shared between tabs) | - |
 | - | `src/lib/content-admin.ts`, `uploads.ts` | STATE | Replacing, sharing and failing to save a cover image in a browser; service and video forms | rejected (correct; BH-41 confirmed in the browser) | - |
+| BH-69 | `src/lib/article-markdown.ts` (new), `ContentDetail.tsx`, `ArticlePreview.tsx` | BND | Doses such as "2*1 ... 1*1" or "5~10 ... 20~40" lost their signs and read as other numbers | fixed (high) | `tests/article-markdown.test.tsx` |
+| BH-70 | same, `src/lib/text.ts`, `ArticleCard.tsx` | CONTRACT | `<br>`, `<sub>` and `<sup>` were shown as text, also markup in summaries | fixed (medium) | `tests/article-markdown.test.tsx` |
+| BH-71 | `src/lib/article-markdown.ts` | CONTRACT | A contents list at the start of an article led nowhere | fixed (low) | `tests/article-markdown.test.tsx` |
+| BH-72 | `src/lib/markdown-media.ts` | BND | Citations with "[1]" or a Markdown link were shown raw | fixed (low) | `tests/article-markdown.test.tsx` |
+| BH-73 | `src/data/service-links.ts` | CONTRACT | Titles with Turkish suffixes ("ayağa", "omuzda", "kalbin") led to the wrong service | fixed (low) | `tests/article-markdown.test.tsx` |
+| BH-74 | `ContentDetail.module.css`, `ArticlePreview.module.css` | BND | On phones tables broke words every few letters instead of scrolling | fixed (medium) | browser check |
+| - | tests in a clean copy, two time zones, random order; `seed --dry-run` | - | Hidden dependencies on the machine | rejected (all pass) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -148,3 +155,4 @@ the merged code, limited by time instead of by the stop rule.
 | 17 | login page and slow page start in a browser, HTTP level, visit measurement (separate reviewer) | 8 | 5 | 2 | 2 |
 | 18 | complete admin flows in a browser (separate reviewer) | 9 | 9 | 0 | 2 |
 | 19 | second review of the diff of rounds 17 and 18, image flows | 6 | 5 | 0 | 1 |
+| 20 | ten realistic articles from the visitor's side (separate reviewer), clean install | 7 | 6 | 1 | 3 |

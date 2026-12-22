@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import ArrowIcon from "@/components/ArrowIcon";
+import { ARTICLE_PLUGINS } from "@/lib/article-markdown";
 import { formatDate } from "@/lib/format";
 import {
   allowedImageSrc,
@@ -112,7 +112,7 @@ export default function ContentDetail({
         <div className={styles.column}>
           <div className={styles.content}>
             <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={ARTICLE_PLUGINS}
               rehypePlugins={linkSisters ? [sisterLinks()] : []}
               urlTransform={markdownUrlTransform}
               components={{

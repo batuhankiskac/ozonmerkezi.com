@@ -1,8 +1,8 @@
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import ExternalLink from "@/components/ExternalLink";
 import MarkdownLink, { markdownUrlTransform } from "@/components/MarkdownLink";
+import { PREVIEW_PLUGINS } from "@/lib/article-markdown";
 import {
   allowedImageSrc,
   citationParts,
@@ -37,7 +37,7 @@ export function ArticlePreview({ article }: { article: Article }) {
 
       <div className={styles.prose}>
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
+          remarkPlugins={PREVIEW_PLUGINS}
           urlTransform={markdownUrlTransform}
           components={{
             h1: ({ node, ...props }) => {

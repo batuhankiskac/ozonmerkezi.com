@@ -67,6 +67,7 @@
 .prose td {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--color-line);
+  overflow-wrap: break-word;
 }
 
 .citations {

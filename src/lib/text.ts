@@ -7,6 +7,7 @@ export function stripMarkdown(markdown: string): string {
     // Otomatik bağlantılar (<https://...>) adres olarak korunur.
     .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/gi, "$1")
     .replace(/<([^\s<>@]+@[^\s<>]+\.[^\s<>]+)>/g, "$1")
+    .replace(/<\/?su[bp]>/gi, "") // O<sub>3</sub> -> O3
     // Yalnızca gerçek HTML etiketleri silinir; "5 < 7 ve > 3" korunur.
     .replace(/<\/?[a-z][^>]*>/gi, " ")
     .replace(/^\s{0,3}#{1,6}\s+/gm, "")

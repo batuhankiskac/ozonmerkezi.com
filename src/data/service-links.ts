@@ -11,12 +11,12 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/diyabetik-ayakta-ozon",
     title: "Diyabetik ayakta ozon uygulaması",
-    pattern: /\bdiyabetik (?:ayak|yara(?![rt]))|\bayak yara/,
+    pattern: /\bdiyabetik (?:aya[kg]|yara(?![rt]))|\bayak yara/,
   },
   {
     href: "/hizmetler/koroner-arter-hastaliginda-ozon",
     title: "Koroner arter hastalığında ozon uygulaması",
-    pattern: /\bkoroner|\bkalp\b|\bkalp damar|\bkardiyovaskuler/,
+    pattern: /\bkoroner|\bkalp(?:te|ten|ler[a-z]*)?\b|\bkalb|\bkardiyovaskuler/,
   },
   {
     href: "/hizmetler/periferik-arter-hastaliginda-ozon",
@@ -46,7 +46,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/omuz-agrisinda-ozon",
     title: "Omuz ağrısında ozon",
-    pattern: /\bomuz\b|\bdonuk omuz|\bdonmus omuz|\brotator manset|\badeziv kapsulit/,
+    pattern: /\bomuz|\bomz|\bdonuk omuz|\bdonmus omuz|\brotator manset|\badeziv kapsulit/,
   },
   {
     href: "/hizmetler/diyabette-ozon",
@@ -72,7 +72,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/major-ozon-tedavisi",
     title: "Majör ozon tedavisi",
-    pattern: /\bmajor\b|\botohemoterapi|\bperiferik arter|\bkronik yorgunluk|\botoimmun/,
+    pattern: /\bmajor\b(?! depres)|\botohemoterapi|\bperiferik arter|\bkronik yorgunluk|\botoimmun/,
   },
   {
     href: "/hizmetler/lokal-ozon-uygulamalari",
