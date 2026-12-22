@@ -2,7 +2,7 @@ import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import ExternalLink from "@/components/ExternalLink";
 import MarkdownLink, { markdownUrlTransform } from "@/components/MarkdownLink";
-import { PREVIEW_PLUGINS } from "@/lib/article-markdown";
+import { FOOTNOTE_OPTIONS, PREVIEW_PLUGINS } from "@/lib/article-markdown";
 import {
   allowedImageSrc,
   citationParts,
@@ -38,6 +38,8 @@ export function ArticlePreview({ article }: { article: Article }) {
       <div className={styles.prose}>
         <ReactMarkdown
           remarkPlugins={PREVIEW_PLUGINS}
+          // Several articles share a page: a footnote must not lead to another one.
+          remarkRehypeOptions={{ ...FOOTNOTE_OPTIONS, clobberPrefix: `${article.id}-` }}
           urlTransform={markdownUrlTransform}
           components={{
             h1: ({ node, ...props }) => {

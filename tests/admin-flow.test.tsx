@@ -8,10 +8,13 @@ import { expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import AdminContentList from "@/components/admin/AdminContentList";
+import ArticlePreview from "@/components/admin/ArticlePreview";
 import AdminActionForm from "@/components/admin/AdminActionForm";
 import ArticleFields from "@/components/admin/ArticleFields";
 import VideoFields from "@/components/admin/VideoFields";
 import { articleCollection } from "@/lib/content-collections";
+import { toArticle } from "@/lib/normalize";
 import { slugify } from "@/lib/slug";
 
 const source = (path: string) => readFileSync(join(__dirname, "../src", path), "utf8");
@@ -59,4 +62,29 @@ it("BH-65: a video address without https:// reaches the server, which accepts it
 it("wide measurement tables scroll inside the page, not with it", () => {
   const page = source("app/admin/olcum/page.tsx");
   expect(page.match(/<table/g)).toHaveLength(page.match(/className=\{styles\.scroll\}/g)?.length ?? 0);
+});
+
+// BH-91: the first card's footnote was opened, next to the button that approves it.
+it("BH-91: footnotes of two articles on one page have different ids", () => {
+  const ids = ["a", "b"].flatMap((id) => {
+    const article = toArticle(id, { title: id, content: "Metin[^1]\n\n[^1]: Not" });
+    const html = renderToStaticMarkup(<ArticlePreview article={article} />);
+    const target = /href="#([^"]+-fn-1)"/.exec(html)![1];
+    expect(html).toContain(`<li id="${target}"`);
+    return [...html.matchAll(/ id="([^"]+-fn[^"]*)"/g)].map((match) => match[1]);
+  });
+  expect(ids).toHaveLength(4);
+  expect(new Set(ids).size).toBe(4);
+});
+
+it("BH-92: list buttons name their item", () => {
+  const html = renderToStaticMarkup(
+    <AdminContentList
+      title="Makaleler" addHref="/" addLabel="Ekle" emptyText=""
+      items={[{ id: "a", title: "Rektal Ozon", editHref: "/a" }]}
+      deleteAction={async () => ({})}
+    />,
+  );
+  expect(html).toContain('aria-label="Düzenle: Rektal Ozon"');
+  expect(html).toContain('aria-label="Sil: Rektal Ozon"');
 });

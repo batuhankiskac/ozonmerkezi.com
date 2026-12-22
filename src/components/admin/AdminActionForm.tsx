@@ -5,6 +5,7 @@ import type { FormState } from "@/app/admin/actions";
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_UPLOAD_BYTES } from "@/lib/validation";
 import { safeAction } from "./safe-action";
 import SubmitButton, { useInteractive } from "./SubmitButton";
+import { useLeaveWarning } from "./useLeaveWarning";
 import styles from "./AdminForm.module.css";
 
 interface AdminActionFormProps {
@@ -30,7 +31,10 @@ export default function AdminActionForm({
   const interactive = useInteractive();
   // Disabling the fields takes the focus away; it returns if saving fails.
   const focused = useRef<Element | null>(null);
+  const unsaved = useRef(false);
+  useLeaveWarning(unsaved);
   useEffect(() => {
+    if (state.error) unsaved.current = true;
     if (!state.error || document.activeElement !== document.body) return;
     if (focused.current instanceof HTMLElement) focused.current.focus();
   }, [state]);
@@ -48,11 +52,18 @@ export default function AdminActionForm({
     }
     setClientError(null);
     focused.current = document.activeElement;
+    unsaved.current = false;
     startTransition(() => formAction(formData));
   };
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <form
+      onSubmit={handleSubmit}
+      onInput={() => {
+        unsaved.current = true;
+      }}
+      className={styles.form}
+    >
       <fieldset disabled={!interactive || pending} className={styles.fields}>
         {children}
       </fieldset>

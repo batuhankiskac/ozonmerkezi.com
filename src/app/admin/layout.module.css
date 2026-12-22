@@ -93,6 +93,12 @@
   text-align: left;
 }
 
+@media (forced-colors: active) {
+  .signOutButton {
+    border: 1px solid ButtonText;
+  }
+}
+
 .signOutButton:hover {
   background-color: rgba(0, 0, 0, 0.4);
 }

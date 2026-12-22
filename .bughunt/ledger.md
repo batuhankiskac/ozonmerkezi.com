@@ -138,6 +138,12 @@ stay short and the details go to the owner.
 | BH-89 | `src/lib/article-markdown.ts` | BND | "CO**2** düzeyi" showed its asterisks (side effect of BH-75) | fixed (low) | `tests/article-markdown.test.tsx` |
 | - | approval page: `ApprovalNotice.tsx`, `ApprovalActions.tsx`, `PendingCount.tsx`, focus after a refused save | - | BH-60 to 62, 66 and 68 are only partly guarded by automatic tests | known gap (checked in a browser; needs a DOM library or a test database) | - |
 | - | complete pull request: 42 addresses crawled on the old and the new build | CONTRACT | Changed titles, addresses or headings | rejected (none) | - |
+| BH-90 | `src/components/admin/useLeaveWarning.ts` (new), `AdminActionForm.tsx`, `ApprovalActions.tsx` | STATE | Typed text and review notes were lost without a question when a link, a reload or closing the tab left the page | fixed (medium; Back inside the panel cannot be stopped) | browser check |
+| BH-91 | `ArticlePreview.tsx`, `src/components/HashLinkHistory.tsx` (new), `admin/layout.tsx` | STATE | On the approval page a footnote opened the one of another article, next to that article's "Onayla", and Back then failed as in BH-87 | fixed (medium) | `tests/admin-flow.test.tsx`, browser check |
+| BH-92 | `DeleteContentForm.tsx`, `AdminContentList.tsx` | CONTRACT | The question before deleting did not say which item is meant | fixed (low) | `tests/admin-flow.test.tsx` |
+| BH-93 | `ApprovalActions.module.css`, `AdminContentList.module.css`, `admin/layout.module.css`, `article-markdown.ts` | CONTRACT | Buttons without a shape in high contrast mode; English footnote labels for screen readers | fixed (low) | `tests/article-markdown.test.tsx`, browser check |
+| - | `ApprovalActions.module.css` | BND | At 400% zoom the message after an approval stays over a third of the window | open question (without it the result would be off screen) | - |
+| - | public pages: 40 random visits of 60 steps at five sizes (links, Back, menu, consent, resize, reload) | STATE | Wrong page or position, page left locked, overflow, script errors | rejected (none) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -181,3 +187,4 @@ the merged code, limited by time instead of by the stop rule.
 | 22 | search engine and link preview view of all pages (separate reviewer), large amount of content | 5 | 3 | 0 | 0 |
 | 23 | files that no earlier round had named (separate reviewer) | 6 | 6 | 0 | 4 |
 | 24 | complete diff of pull request 2 (separate reviewer), strength of its tests | 3 | 3 | 0 | 1 |
+| 25 | admin panel by keyboard, zoom and contrast mode (separate reviewer), random visits | 6 | 4 | 0 | 2 |

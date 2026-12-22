@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { countPending } from "@/lib/content-admin-read";
+import HashLinkHistory from "@/components/HashLinkHistory";
 import PendingCount from "@/components/admin/PendingCount";
 import LogoutButton from "./LogoutButton";
 import styles from "./layout.module.css";
@@ -22,6 +23,7 @@ export default async function AdminLayout({
 
   return (
     <div className={styles.container}>
+      <HashLinkHistory />
       <aside className={styles.sidebar}>
         <div className={styles.logo}>Admin Panel</div>
         {/* Bu sitede herkese açık hizmet sayfası yok; Hizmetler bölümü menüde

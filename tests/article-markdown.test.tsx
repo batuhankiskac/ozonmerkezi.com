@@ -72,6 +72,12 @@ describe.each([
     );
   });
 
+  it("BH-93: labels footnotes in Turkish", () => {
+    const html = render("Metin[^1]\n\n[^1]: Not");
+    expect(html).toContain("Dipnotlar</h2>");
+    expect(html).toContain('aria-label="Metindeki 1. dipnota dön"');
+  });
+
   it("leaves code and addresses alone", () => {
     expect(render("`2*1 ve 1*1`")).toContain("<code>2*1 ve 1*1</code>");
     expect(render("https://x.org/a?q=2*1&r=1*1")).toContain("q=2*1&amp;r=1*1");

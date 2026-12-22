@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
@@ -9,6 +9,7 @@ import {
 import { useApprovalNotice } from "./ApprovalNotice";
 import { safeAction } from "./safe-action";
 import SubmitButton from "./SubmitButton";
+import { useLeaveWarning } from "./useLeaveWarning";
 import styles from "./ApprovalActions.module.css";
 
 type StateWithSuccess = FormState & { success?: string };
@@ -43,6 +44,11 @@ export function ApprovalActions({ id }: { id: string }) {
   // Kept here because closing the form removes its fields.
   const [note, setNote] = useState("");
   const busy = approving || rejecting;
+  const unsaved = useRef(false);
+  useEffect(() => {
+    unsaved.current = note.trim() !== "" && !busy;
+  }, [note, busy]);
+  useLeaveWarning(unsaved);
 
   // onSubmit instead of a form action: React resets the form after an action,
   // which would lose the typed note when rejecting fails.

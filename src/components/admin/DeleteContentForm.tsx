@@ -8,12 +8,14 @@ import styles from "./AdminContentList.module.css";
 
 interface DeleteContentFormProps {
   id: string;
+  title: string;
   deleteAction: (id: string) => Promise<FormState>;
 }
 
 // Silme sunucu hatası dönerse mesaj bu kayıt satırında gösterilir.
 export default function DeleteContentForm({
   id,
+  title,
   deleteAction,
 }: DeleteContentFormProps) {
   const [state, formAction] = useActionState<FormState, FormData>(
@@ -26,7 +28,8 @@ export default function DeleteContentForm({
       <SubmitButton
         className={styles.deleteButton}
         pendingText="Siliniyor..."
-        confirmMessage="Bu içeriği kalıcı olarak silmek istediğinize emin misiniz?"
+        ariaLabel={`Sil: ${title}`}
+        confirmMessage={`“${title}” kalıcı olarak silinecek. Emin misiniz?`}
       >
         Sil
       </SubmitButton>

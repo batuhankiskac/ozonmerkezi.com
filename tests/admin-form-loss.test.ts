@@ -71,7 +71,7 @@ describe("buttons before the page is interactive", () => {
     const { default: AdminActionForm } = await import("@/components/admin/AdminActionForm");
     const action = async () => ({});
     for (const html of [
-      renderToStaticMarkup(createElement(DeleteContentForm, { id: "a", deleteAction: action })),
+      renderToStaticMarkup(createElement(DeleteContentForm, { id: "a", title: "Yazı", deleteAction: action })),
       renderToStaticMarkup(
         createElement(AdminActionForm, { action, submitLabel: "Kaydet", children: null }),
       ),

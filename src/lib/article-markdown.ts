@@ -163,3 +163,9 @@ const base: Plugins = [[remarkGfm, { singleTilde: false }], remarkReadable];
 
 export const PREVIEW_PLUGINS: Plugins = base;
 export const ARTICLE_PLUGINS: Plugins = [...base, remarkHeadingAnchors];
+
+// Texts of the footnotes for screen readers; the defaults are English.
+export const FOOTNOTE_OPTIONS: NonNullable<Options["remarkRehypeOptions"]> = {
+  footnoteLabel: "Dipnotlar",
+  footnoteBackLabel: (reference) => `Metindeki ${reference + 1}. dipnota dön`,
+};

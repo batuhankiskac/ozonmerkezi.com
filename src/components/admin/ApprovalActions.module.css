@@ -40,6 +40,15 @@
   color: #fff;
 }
 
+/* High contrast themes drop the backgrounds that make these look like buttons. */
+@media (forced-colors: active) {
+  .approve,
+  .reject,
+  .confirmReject {
+    border: 1px solid ButtonText;
+  }
+}
+
 .approve:disabled,
 .reject:disabled,
 .confirmReject:disabled {

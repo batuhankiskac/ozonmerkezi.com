@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import ArrowIcon from "@/components/ArrowIcon";
-import { ARTICLE_PLUGINS } from "@/lib/article-markdown";
+import { ARTICLE_PLUGINS, FOOTNOTE_OPTIONS } from "@/lib/article-markdown";
 import { formatDate } from "@/lib/format";
 import {
   allowedImageSrc,
@@ -113,6 +113,7 @@ export default function ContentDetail({
           <div className={styles.content}>
             <ReactMarkdown
               remarkPlugins={ARTICLE_PLUGINS}
+              remarkRehypeOptions={FOOTNOTE_OPTIONS}
               rehypePlugins={linkSisters ? [sisterLinks()] : []}
               urlTransform={markdownUrlTransform}
               components={{

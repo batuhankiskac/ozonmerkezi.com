@@ -16,6 +16,7 @@ interface SubmitButtonProps {
   pendingText?: string;
   className?: string;
   confirmMessage?: string;
+  ariaLabel?: string;
   pending?: boolean;
   // Disables without switching to pendingText (e.g. a sibling action is running).
   disabled?: boolean;
@@ -26,6 +27,7 @@ export default function SubmitButton({
   pendingText = "Kaydediliyor...",
   className,
   confirmMessage,
+  ariaLabel,
   pending: pendingOverride,
   disabled = false,
 }: SubmitButtonProps) {
@@ -40,6 +42,7 @@ export default function SubmitButton({
       type="submit"
       disabled={pending || disabled || mustWait}
       className={className}
+      aria-label={pending ? undefined : ariaLabel}
       onClick={(event) => {
         if (confirmMessage && !window.confirm(confirmMessage)) {
           event.preventDefault();
