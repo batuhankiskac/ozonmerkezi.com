@@ -144,6 +144,11 @@ stay short and the details go to the owner.
 | BH-93 | `ApprovalActions.module.css`, `AdminContentList.module.css`, `admin/layout.module.css`, `article-markdown.ts` | CONTRACT | Buttons without a shape in high contrast mode; English footnote labels for screen readers | fixed (low) | `tests/article-markdown.test.tsx`, browser check |
 | - | `ApprovalActions.module.css` | BND | At 400% zoom the message after an approval stays over a third of the window | open question (without it the result would be off screen) | - |
 | - | public pages: 40 random visits of 60 steps at five sizes (links, Back, menu, consent, resize, reload) | STATE | Wrong page or position, page left locked, overflow, script errors | rejected (none) | - |
+| BH-94 | `useLeaveWarning.ts`, `LogoutButton.tsx` | STATE | Logging out dropped typed text without a question, and phone and mail links asked although they stay (rest of BH-90) | fixed (low) | browser check |
+| BH-95 | `src/styles/button.module.css` | CONTRACT | Filled buttons, among them the phone number on the home page, were printed in pale grey or dark on dark (rest of BH-84) | fixed (low) | `tests/e2e/site.spec.ts` |
+| BH-96 | `src/components/HashLinkHistory.tsx` | STATE | After the hash was changed by hand, Back could show the page before (rest of BH-87) | fixed (low) | `tests/e2e/site.spec.ts` |
+| - | all pages before and after rounds 23 to 25 at nine widths | CONTRACT | Changes of the normal look | rejected (none) | - |
+| - | admin panel: 25 random runs in two tabs with failing and slow writes | CONC, ERR | Message, lists, menu number, calendar and public list against the database | rejected (always equal) | - |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -188,3 +193,4 @@ the merged code, limited by time instead of by the stop rule.
 | 23 | files that no earlier round had named (separate reviewer) | 6 | 6 | 0 | 4 |
 | 24 | complete diff of pull request 2 (separate reviewer), strength of its tests | 3 | 3 | 0 | 1 |
 | 25 | admin panel by keyboard, zoom and contrast mode (separate reviewer), random visits | 6 | 4 | 0 | 2 |
+| 26 | second review of the diff of rounds 23 to 25, random admin runs | 5 | 5 | 0 | 0 |

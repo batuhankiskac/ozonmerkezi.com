@@ -566,20 +566,27 @@ test("çok alçak ekranda sayfanın çoğu okunur kalır (BH-83)", async ({ page
   expect(free).toBeGreaterThan(90);
 });
 
-test("koyu bölümler kağıtta koyu yazıyla basılır (BH-84)", async ({ page }) => {
-  await page.goto("/");
+test("sayfalar kağıtta koyu yazıyla basılır (BH-84)", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
-  // Polled, because links change their colour with a transition.
-  const pale = () => page.locator("main p, main h2, main h3, footer a, footer h2, footer p:not([aria-hidden])").evaluateAll(
-    (elements) =>
-      elements
-        .filter((element) => {
-          const [r, g, b] = getComputedStyle(element).color.match(/[\d.]+/g)!.map(Number);
-          return element.getClientRects().length > 0 && (r + g + b) / 3 > 150;
-        })
-        .map((element) => element.textContent),
-  );
-  await expect.poll(pale).toEqual([]);
+  for (const path of ["/", "/iletisim", "/hizmetler/rektal-ozon", "/yok"]) {
+    await page.goto(path);
+    // Polled, because links change their colour with a transition.
+    const pale = () =>
+      page.locator("main, footer").evaluateAll((areas) =>
+        areas
+          .flatMap((area) => [...area.querySelectorAll("p:not([aria-hidden]), h1, h2, h3, a, button")])
+          .filter((element) => {
+            const style = getComputedStyle(element);
+            const [r, g, b] = style.color.match(/[\d.]+/g)!.map(Number);
+            // Browsers can print backgrounds; dark text needs none either.
+            const filled = style.backgroundColor.match(/[\d.]+/g)!.map(Number);
+            const dark = (filled[3] ?? 1) > 0.5 && (filled[0] + filled[1] + filled[2]) / 3 < 120;
+            return element.getClientRects().length > 0 && ((r + g + b) / 3 > 150 || dark);
+          })
+          .map((element) => element.textContent),
+      );
+    await expect.poll(pale, { message: path }).toEqual([]);
+  }
 });
 
 test("yan tutulan telefonda isim kartı portreyi örtmez (BH-85)", async ({ page, isMobile }) => {
@@ -636,4 +643,18 @@ test("alçak ekranda çerez kartı açık menüyü örtmez (BH-88)", async ({ pa
     return [card, document.querySelector("header")!].map((element) => Number(getComputedStyle(element).zIndex));
   });
   expect(layers[0]).toBeLessThan(layers[1]);
+});
+
+test("adresteki bölüm elle değişince geri tuşu doğru sayfayı açar (BH-96)", async ({ page }) => {
+  await page.goto("/iletisim");
+  await page.getByRole("button", { name: "Reddet" }).click();
+  await page.locator("footer a[href='/gizlilik']").click();
+  await expect(page).toHaveURL(/\/gizlilik$/);
+  const heading = await page.locator("h1").innerText();
+  await page.evaluate(() => (location.hash = "x1"));
+  await page.locator("footer a[href='/hizmetler']").first().click();
+  await expect(page).toHaveURL(/\/hizmetler$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/gizlilik#x1$/);
+  await expect(page.locator("h1")).toHaveText(heading);
 });
