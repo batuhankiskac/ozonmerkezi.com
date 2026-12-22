@@ -13,7 +13,7 @@ describe("whatsappHref", () => {
   it("adds the topic to the message", () => {
     const text = decodeURIComponent(whatsappHref("Diyabet Takibi").split("?text=")[1]);
     expect(text).toBe(
-      "Merhaba, web sitenizden ulaşıyorum. Diyabet Takibi hakkında randevu ve bilgi almak istiyorum.",
+      "Merhaba, web sitenizden yazıyorum. Diyabet Takibi hakkında bilgi almak istiyorum.",
     );
   });
 

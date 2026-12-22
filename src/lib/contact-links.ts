@@ -8,7 +8,7 @@ export function whatsappHref(
 ): string {
   const subject = topic?.trim();
   const text = subject
-    ? `Merhaba, web sitenizden ulaşıyorum. ${subject} hakkında randevu ve bilgi almak istiyorum.`
+    ? `Merhaba, web sitenizden yazıyorum. ${subject} hakkında bilgi almak istiyorum.`
     : contactData.whatsappText;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
