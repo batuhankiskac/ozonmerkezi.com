@@ -75,3 +75,15 @@
   --color-line-strong: rgb(255 255 255 / 32%);
   --color-accent-ink: var(--color-accent-on-dark);
 }
+
+/* Browsers do not print backgrounds by default: dark text on paper. */
+@media print {
+  .dark {
+    background: none;
+    --color-on-dark: var(--color-text);
+    --color-on-dark-muted: var(--color-muted);
+    --color-accent-on-dark: var(--color-primary);
+    --color-line: rgb(var(--color-ink-rgb) / 14%);
+    --color-line-strong: rgb(var(--color-ink-rgb) / 32%);
+  }
+}

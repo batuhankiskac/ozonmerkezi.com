@@ -26,3 +26,10 @@
   outline: 2px solid var(--color-secondary);
   outline-offset: 3px;
 }
+
+/* Fixed elements repeat on every sheet and cover the text. */
+@media print {
+  .skipLink {
+    display: none;
+  }
+}

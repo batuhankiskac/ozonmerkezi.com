@@ -8,6 +8,11 @@
   font-size: 1.15rem;
 }
 
+/* Wide tables scroll on their own on a phone; the page does not. */
+.scroll {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

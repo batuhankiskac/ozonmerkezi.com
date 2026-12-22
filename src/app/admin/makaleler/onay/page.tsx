@@ -25,7 +25,7 @@ export default async function PendingArticlesPage() {
           ) : (
             <div className={styles.list}>
               {articles.map((article) => (
-                <article key={article.id} className={styles.card}>
+                <article key={article.id} data-card className={styles.card}>
                   <ArticlePreview article={article} />
                   <div className={styles.footer}>
                     <ApprovalActions id={article.id} />

@@ -1,5 +1,5 @@
 import type { DocumentData } from "firebase-admin/firestore";
-import { requiredText, optionalLines, FormError } from "./validation";
+import { requiredText, optionalLines, optionalText, FormError } from "./validation";
 import { extractYoutubeId } from "./youtube";
 
 export type ContentCollection = "services" | "articles" | "videos";
@@ -27,11 +27,18 @@ const serviceFields = (formData: FormData) => ({
   description: requiredText(formData, "description", 20_000),
 });
 
+// Word and PDF texts carry invisible break marks. In a title they would become
+// hyphens in the permanent address.
+const withoutBreakMarks = (text: string) => text.replace(/[\u00AD\u200B\u2060\uFEFF]/g, "");
+
 const articleFields = (formData: FormData) => ({
-  title: requiredText(formData, "title", 200),
+  title: withoutBreakMarks(requiredText(formData, "title", 200)),
   summary: requiredText(formData, "summary", 600),
   content: requiredText(formData, "content", 100_000),
   citations: optionalLines(formData, "citations", 20_000),
+  // Offered only for articles that have them; empty falls back to title/summary.
+  ...optionalText(formData, "seoTitle", 200),
+  ...optionalText(formData, "metaDescription", 500),
 });
 
 const videoFields = (formData: FormData) => {

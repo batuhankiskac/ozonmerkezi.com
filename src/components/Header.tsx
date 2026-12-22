@@ -15,8 +15,8 @@ import ArrowIcon from "@/components/ArrowIcon";
 import buttonStyles from "@/styles/button.module.css";
 import styles from "./Header.module.css";
 
-// Masaüstü genişlik. Header.module.css içindeki 1024px mobil kuralıyla birlikte değişmeli.
-const DESKTOP_MEDIA_QUERY = "(min-width: 1025px)";
+// Masaüstü genişlik. Header.module.css içindeki 64em (1024px) mobil kuralıyla birlikte değişmeli.
+const DESKTOP_MEDIA_QUERY = "(min-width: 64.0625em)";
 
 // Bu değerin üstünde başlık incelir ve alt çizgi belirir.
 const SCROLLED_OFFSET = 8;
@@ -87,10 +87,12 @@ export default function Header() {
 
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("popstate", closeMenu);
     desktopQuery.addEventListener("change", handleViewportChange);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("popstate", closeMenu);
       desktopQuery.removeEventListener("change", handleViewportChange);
       inertSiblings.forEach((sibling) => {
         sibling.inert = false;
@@ -99,7 +101,11 @@ export default function Header() {
   }, [isMenuOpen, closeMenu]);
 
   return (
-    <header ref={headerRef} className={styles.header}>
+    <header
+      ref={headerRef}
+      className={styles.header}
+      style={{ viewTransitionName: "site-header" }}
+    >
       <div className={styles.inner}>
         <Link
           href="/"

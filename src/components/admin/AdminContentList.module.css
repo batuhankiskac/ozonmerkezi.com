@@ -36,6 +36,14 @@
   border-radius: var(--radius-sm);
 }
 
+@media (forced-colors: active) {
+  .addButton,
+  .editButton,
+  .deleteButton {
+    border: 1px solid ButtonText;
+  }
+}
+
 .list {
   display: grid;
   gap: 1rem;
@@ -60,6 +68,7 @@
 .content {
   min-width: 0;
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .content h2 {

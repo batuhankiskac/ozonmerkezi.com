@@ -9,6 +9,12 @@ import { SITE_URL } from "@/lib/site";
 // başvurur.
 export const CLINIC_ID = `${SITE_URL}/#clinic`;
 
+// The title has its own field; the name must not repeat it.
+const HONORIFIC = "Prof. Dr.";
+const PHYSICIAN_NAME = {
+  name: bioData.name.replace(`${HONORIFIC} `, ""),
+  honorificPrefix: HONORIFIC,
+};
 const PHYSICIAN_PROFILE = "https://profdrmuharremkiskac.com/hakkinda";
 
 // Muayenehane saatleri: görünen "Pazartesi - Cumartesi: 09:00 - 18:00" metniyle
@@ -48,7 +54,7 @@ export const clinicSchema = {
     {
       // employee kişi bekler; Physician schema.org'da kurum türüdür.
       "@type": "Person",
-      name: bioData.name,
+      ...PHYSICIAN_NAME,
       jobTitle: "İç Hastalıkları Uzmanı",
       url: SITE_URL,
       sameAs: ["https://profdrmuharremkiskac.com"],
@@ -89,8 +95,7 @@ export function articleSchema({
   const published = publishedAt ?? createdAt;
   const physician = {
     "@type": "Person",
-    name: bioData.name,
-    honorificPrefix: "Prof. Dr.",
+    ...PHYSICIAN_NAME,
     jobTitle: siteData.brand.doctorTitle,
     sameAs: [PHYSICIAN_PROFILE],
   };
@@ -103,7 +108,7 @@ export function articleSchema({
         "@id": `${url}#webpage`,
         url,
         name: title,
-        description,
+        ...(description ? { description } : {}),
         inLanguage: "tr-TR",
         reviewedBy: physician,
         ...(reviewed ? { lastReviewed: istanbulDayKey(new Date(reviewed)) } : {}),
@@ -125,7 +130,7 @@ export function articleSchema({
       {
         "@type": "Article",
         headline: title,
-        description,
+        ...(description ? { description } : {}),
         mainEntityOfPage: { "@id": `${url}#webpage` },
         author: physician,
         publisher: { "@id": CLINIC_ID },
@@ -163,7 +168,7 @@ function breadcrumbList(crumbs: { name: string; path: string }[]) {
 }
 
 // Hizmet sayfası: MedicalWebPage (konusu MedicalTherapy), BreadcrumbList ve
-// görünen SSS ile birebir aynı FAQPage düğümleri. Uygulayan kurum klinik
+// görünen SSS ile birebir aynı FAQPage düğümleri. Yayıncı klinik
 // düğümü, gözden geçiren hekimdir.
 export function serviceSchema({
   path,
@@ -195,8 +200,7 @@ export function serviceSchema({
         publisher: { "@id": CLINIC_ID },
         reviewedBy: {
           "@type": "Person",
-          name: bioData.name,
-          honorificPrefix: "Prof. Dr.",
+          ...PHYSICIAN_NAME,
           jobTitle: siteData.brand.doctorTitle,
           sameAs: [PHYSICIAN_PROFILE],
         },
@@ -210,7 +214,6 @@ export function serviceSchema({
         ...(alternateNames.length > 0 ? { alternateName: alternateNames } : {}),
         description,
         url,
-        provider: { "@id": CLINIC_ID },
       },
       { "@id": breadcrumbId, ...breadcrumbList([
         { name: "Ana Sayfa", path: "" },

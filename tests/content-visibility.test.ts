@@ -200,6 +200,26 @@ describe("getArticles (AC6)", () => {
   });
 });
 
+describe("okuma hatası", () => {
+  const failing = { collection: () => ({ select: () => ({ get: async () => { throw new Error("down"); } }) }) };
+
+  it("çalışırken hata olarak kalır: boş liste önbelleğe alınan sayfaya yazılmaz", async () => {
+    await load();
+    h.getAdminDb.mockReturnValue(failing);
+    await expect(content.getArticles()).rejects.toThrow("down");
+  });
+
+  it("build sırasında boş listeye düşer", async () => {
+    await load();
+    h.getAdminDb.mockReturnValue(failing);
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await content.getArticles()).toEqual([]);
+    log.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});
+
 describe("getArticle (AC6)", () => {
   it.each(["pending", "rejected", "weird", "future", "nodate", "baddate"])(
     "%s belgesi için null döner (404)",
@@ -235,6 +255,14 @@ describe("getArticle (AC6)", () => {
     // Clock going backwards (e.g. tests, clock skew) must hide it again.
     vi.setSystemTime(new Date("2026-06-01T00:00:00.000Z"));
     expect(await content.getArticle("future")).toBeNull();
+  });
+
+  // The list and the full document are cached apart, so they can disagree.
+  it("liste makaleyi yayında gösterse de geri alınmış belgeyi göstermez", async () => {
+    await load();
+    await content.getArticles();
+    fs.store.set("articles/past", { ...base, title: "Geçmiş", status: "pending" });
+    expect(await content.getArticle("past")).toBeNull();
   });
 });
 
@@ -321,5 +349,37 @@ describe("makale slug çözümü (SEO)", () => {
     expect(await content.resolveArticleParam("gizli")).toBeNull();
     expect(await content.resolveArticleParam("hiddenId")).toBeNull();
     expect(await content.resolveArticleParam("%E0%A4%A")).toBeNull();
+  });
+});
+
+// BH-59: a build without a database read published /videolar as noindex.
+describe("videosKnownToBeEmpty", () => {
+  it("is true only after a successful read without videos", async () => {
+    await load();
+    expect(await content.videosKnownToBeEmpty()).toBe(true);
+    await load({ "videos/a": { title: "V", youtubeId: "dQw4w9WgXcQ" } });
+    expect(await content.videosKnownToBeEmpty()).toBe(false);
+  });
+
+  it("is false when the build cannot read, although the list falls back to empty", async () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await load();
+    h.getAdminDb.mockReturnValue(null);
+    expect(await content.getVideos()).toEqual([]);
+    expect(await content.videosKnownToBeEmpty()).toBe(false);
+    log.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it("decides the robots tag of /videolar", async () => {
+    await load();
+    h.getAdminDb.mockReturnValue(null);
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { generateMetadata } = await import("@/app/(site)/videolar/page");
+    expect((await generateMetadata()).robots).toBeUndefined();
+    log.mockRestore();
+    vi.unstubAllEnvs();
   });
 });

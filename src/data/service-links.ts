@@ -5,17 +5,18 @@ export type ServiceLink = { href: string; title: string };
 
 // Sıra önemlidir: özel konular (diyabetik ayak, hastalık sayfaları, ağrı)
 // genel konulardan (diyabet, majör) önce gelir. "yara" kökü "yarar" ve "yarat-"
-// sözcüklerini, "eklem" kökü "eklemek" fiilini kapsamaz.
+// sözcüklerini, "eklem" kökü "eklemek" fiilini kapsamaz
+// (yalnız "ekleme", "eklem" sözcüğünün yönelme hâli sayılır).
 const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/diyabetik-ayakta-ozon",
     title: "Diyabetik ayakta ozon uygulaması",
-    pattern: /\bdiyabetik ayak|\bayak yara/,
+    pattern: /\bdiyabetik (?:aya[kg]|yara(?![rt]))|\bayak yara/,
   },
   {
     href: "/hizmetler/koroner-arter-hastaliginda-ozon",
     title: "Koroner arter hastalığında ozon uygulaması",
-    pattern: /\bkoroner|\bkalp\b|\bkalp damar|\bkardiyovaskuler/,
+    pattern: /\bkoroner|\bkalp(?:te|ten|ler[a-z]*)?\b|\bkalb|\bkardiyovaskuler/,
   },
   {
     href: "/hizmetler/periferik-arter-hastaliginda-ozon",
@@ -45,7 +46,7 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
   {
     href: "/hizmetler/omuz-agrisinda-ozon",
     title: "Omuz ağrısında ozon",
-    pattern: /\bomuz\b|\bdonuk omuz|\bdonmus omuz|\brotator manset|\badeziv kapsulit/,
+    pattern: /\bomuz|\bomz|\bdonuk omuz|\bdonmus omuz|\brotator manset|\badeziv kapsulit/,
   },
   {
     href: "/hizmetler/diyabette-ozon",
@@ -66,12 +67,12 @@ const RULES: (ServiceLink & { pattern: RegExp })[] = [
     href: "/hizmetler/agri-tedavisinde-ozon",
     title: "Ağrı tedavisinde ozon",
     pattern:
-      /\bbel\b|\bboyun\b|\bfitik|\bdiz\b|\beklem(?!e)|\bagri|\bkirecle|\bosteoartrit|\btendinopati|\bepikondilit|\bdirsek|\bspor yaralanma|\bomuz\b/,
+      /\bbel\b|\bboyun\b|\bfitik|\bdiz\b|\beklem(?!e[a-z])|\bagri|\bkirecle|\bosteoartrit|\btendinopati|\bepikondilit|\bdirsek|\bspor yaralanma|\bomuz\b/,
   },
   {
     href: "/hizmetler/major-ozon-tedavisi",
     title: "Majör ozon tedavisi",
-    pattern: /\bmajor\b|\botohemoterapi|\bperiferik arter|\bkronik yorgunluk|\botoimmun/,
+    pattern: /\bmajor\b(?! depres)|\botohemoterapi|\bperiferik arter|\bkronik yorgunluk|\botoimmun/,
   },
   {
     href: "/hizmetler/lokal-ozon-uygulamalari",
@@ -93,7 +94,9 @@ function fold(topic: Topic): string {
 }
 
 export function serviceLinkFor(topic: Topic): ServiceLink {
-  const text = fold(topic);
-  const rule = RULES.find((candidate) => candidate.pattern.test(text));
+  // The title names the subject; keywords also list side topics, so they only
+  // decide when the title matches nothing.
+  const match = (text: string) => RULES.find(({ pattern }) => pattern.test(text));
+  const rule = match(fold({ title: topic.title })) ?? match(fold(topic));
   return rule ? { href: rule.href, title: rule.title } : FALLBACK;
 }

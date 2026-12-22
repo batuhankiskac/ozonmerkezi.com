@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import ArrowIcon from "@/components/ArrowIcon";
 import { formatDate } from "@/lib/format";
 import { effectivePublishedAt } from "@/lib/article-status";
+import { stripMarkdown } from "@/lib/text";
 import buttonStyles from "@/styles/button.module.css";
 import type { ArticleSummary } from "@/types/content";
 import CardMedia from "./CardMedia";
@@ -43,7 +44,7 @@ export default function ArticleCard({ article, index = 0 }: ArticleCardProps) {
             </time>
           )}
           <h2 className={styles.title}>{article.title}</h2>
-          <p className={styles.summary}>{article.summary}</p>
+          <p className={styles.summary}>{stripMarkdown(article.summary)}</p>
           <span className={styles.readMore}>
             Devamını Oku
             <ArrowIcon className={buttonStyles.icon} />

@@ -3,6 +3,8 @@ import { ViewTransition } from "react";
 import Footer from "@/components/Footer";
 import MobileCtaBar from "@/components/MobileCtaBar";
 import MotionObserver from "@/components/motion/MotionObserver";
+import HashLinkHistory from "@/components/HashLinkHistory";
+import SamePageLinkScroll from "@/components/SamePageLinkScroll";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
 import contactData from "@/data/contact.json";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
@@ -37,6 +39,8 @@ export default function SiteLayout({
       <Footer />
       <MobileCtaBar tel={contactData.tel} whatsapp={contactData.whatsapp} />
       <MotionObserver />
+      <SamePageLinkScroll />
+      <HashLinkHistory />
       <AnalyticsConsent />
     </>
   );

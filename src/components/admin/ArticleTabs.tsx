@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPendingCount } from "./PendingCount";
 import styles from "./ArticleTabs.module.css";
 
 type Tab = "all" | "pending" | "schedule";
@@ -22,6 +23,7 @@ export default function ArticleTabs({ active, pendingCount }: ArticleTabsProps) 
 
   return (
     <nav className={styles.tabs} aria-label="Makale görünümleri">
+      <ReportPendingCount count={pendingCount} />
       {tabs.map((tab) => (
         <Link
           key={tab.key}

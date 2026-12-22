@@ -2,6 +2,8 @@
 // Firestore rules stay admin-only because all public reads go through
 // firebase-admin on the server; visibility is enforced here at read time.
 import { formatDateTime } from "@/lib/format";
+import { excerpt } from "@/lib/text";
+import type { Article } from "@/types/content";
 
 export type BadgeTone = "pending" | "scheduled" | "rejected" | "published";
 
@@ -65,4 +67,13 @@ export function effectiveModifiedAt(a: {
   const published = effectivePublishedAt(a);
   if (!a.updatedAt || !published) return a.updatedAt ?? published;
   return a.updatedAt > published ? a.updatedAt : published;
+}
+
+// Text for search results, link previews and structured data.
+export function articleDescription(
+  article: Pick<Article, "metaDescription" | "summary" | "content">,
+): string {
+  return (
+    article.metaDescription?.trim() || excerpt(article.summary) || excerpt(article.content)
+  );
 }

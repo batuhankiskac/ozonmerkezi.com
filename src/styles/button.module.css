@@ -131,3 +131,13 @@
   display: flex;
   width: 100%;
 }
+
+/* On paper backgrounds are usually missing: dark text without a fill. */
+@media print {
+  .solid,
+  .light {
+    background: none;
+    box-shadow: none;
+    color: var(--color-primary);
+  }
+}

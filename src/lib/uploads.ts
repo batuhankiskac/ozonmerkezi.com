@@ -42,7 +42,12 @@ async function processImage(source: Buffer): Promise<Buffer> {
   }
 
   try {
-    return await sharp(source, { limitInputPixels: MAX_INPUT_PIXELS })
+    // The default level also refuses photos over harmless warnings that some
+    // phone cameras cause. Truncated files are errors and still refused.
+    return await sharp(source, {
+      limitInputPixels: MAX_INPUT_PIXELS,
+      failOn: "error",
+    })
       .rotate()
       .resize({
         width: 1600,

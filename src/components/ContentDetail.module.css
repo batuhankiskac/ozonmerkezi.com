@@ -220,6 +220,15 @@
   border-bottom: 1px solid var(--color-line);
   text-align: left;
   vertical-align: top;
+  /* "anywhere" would break words every few letters instead of scrolling. */
+  overflow-wrap: break-word;
+}
+
+/* Paper cannot scroll. */
+@media print {
+  .content :is(th, td) {
+    overflow-wrap: anywhere;
+  }
 }
 
 .content th {

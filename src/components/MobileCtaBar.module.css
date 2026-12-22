@@ -30,10 +30,15 @@
   height: 1.15em;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 64em) {
   /* Çubuğun yüksekliği; alt bilgi ve çerez bandı bunun üstünde kalır. */
+  :global(html) {
+    --mobile-bar-h: calc(max(72px, 4.5rem) + env(safe-area-inset-bottom, 0px));
+    /* Keyboard focus must not end behind the bar. */
+    scroll-padding-bottom: calc(var(--mobile-bar-h) + 0.5rem);
+  }
+
   :global(body) {
-    --mobile-bar-h: calc(72px + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--mobile-bar-h);
   }
 
@@ -49,5 +54,12 @@
     border-top: 1px solid var(--color-line);
     background: rgb(var(--color-bg-rgb) / 88%);
     backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+
+/* Fixed elements repeat on every sheet and cover the text. */
+@media print {
+  .bar {
+    display: none;
   }
 }

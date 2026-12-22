@@ -54,7 +54,7 @@
   --container-narrow: 760px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section-y: clamp(4.5rem, 9vw, 8.5rem);
-  --header-h: 76px;
+  --header-h: max(76px, 4.75rem); /* grows with a larger browser font */
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -241,6 +241,21 @@ p {
   animation: page-in 560ms var(--ease-out) 60ms both;
 }
 
+/* The bars are layers of their own, so the page is not painted over them, and
+   they do not cross-fade between two copies of the same text. The names are set
+   inline in the components: CSS Modules would rename them. */
+::view-transition-old(site-header),
+::view-transition-old(mobile-bar),
+::view-transition-old(consent) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(mobile-bar),
+::view-transition-new(consent) {
+  animation: none;
+}
+
 @keyframes page-out {
   to {
     opacity: 0;
@@ -269,5 +284,19 @@ p {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation: none !important;
+  }
+}
+
+/* Sections that MotionObserver still holds back must be readable on paper.
+   !important wins over the running animation. */
+@media print {
+  [data-enter] {
+    animation: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
 }

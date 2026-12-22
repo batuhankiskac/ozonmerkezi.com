@@ -1,6 +1,7 @@
 // Consent'ten bağımsız anonim sayaç istemcisi. Çerez veya tanımlayıcı yok;
 // gclid/gbraid/wbraid değerleri asla okunmaz ya da gönderilmez.
 import {
+  bareHost,
   classifySource,
   type ContactEventName,
   type ContactSource,
@@ -34,28 +35,52 @@ function writeStore(key: string, value: string) {
   }
 }
 
-function getSource(): SourceInfo {
-  if (memorySource) return memorySource;
-  const stored = readStore(SRC_KEY);
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored) as SourceInfo;
-      if (parsed && typeof parsed.source === "string") {
-        memorySource = parsed;
-        return parsed;
-      }
-    } catch {
-      // Bozuk kayıt yeniden sınıflandırılır.
-    }
-  }
-  const info = classifySource(
+function currentSource(): SourceInfo {
+  return classifySource(
     window.location.search,
     document.referrer,
     window.location.hostname,
   );
+}
+
+// An ad clicked in a tab that already visited the site starts a new visit.
+// Reload and Back/Forward show an old address and do not.
+function startsAdVisit(stored: SourceInfo): boolean {
+  const now = currentSource();
+  if (now.source !== "ads") return false;
+  if (stored.source === "ads" && stored.campaign === now.campaign) return false;
+  const [navigation] = performance.getEntriesByType("navigation");
+  return (navigation as PerformanceNavigationTiming | undefined)?.type === "navigate";
+}
+
+function storedSource(): SourceInfo | null {
+  try {
+    const parsed = JSON.parse(readStore(SRC_KEY) ?? "null") as SourceInfo | null;
+    return parsed && typeof parsed.source === "string" ? parsed : null;
+  } catch {
+    // Bozuk kayıt yeniden sınıflandırılır.
+    return null;
+  }
+}
+
+function getSource(): SourceInfo {
+  if (memorySource) return memorySource;
+  const stored = storedSource();
+  if (stored && !startsAdVisit(stored)) {
+    memorySource = stored;
+    return stored;
+  }
+  if (stored) writeStore(LANDING_KEY, "");
+  const info = currentSource();
   memorySource = info;
   writeStore(SRC_KEY, JSON.stringify(info));
   return info;
+}
+
+// A site link opened in a new tab: the visit was already counted in the first.
+function continuesVisit(): boolean {
+  if (getSource().source !== "direct" || !document.referrer) return false;
+  return bareHost(new URL(document.referrer).hostname) === bareHost(window.location.hostname);
 }
 
 export function sendContactEvent(event: ContactEventName) {
@@ -84,10 +109,16 @@ export function sendContactEvent(event: ContactEventName) {
   }
 }
 
-// Oturumda en fazla bir kez landing gönderir.
+// Bir ziyarette (sekme oturumu) en fazla bir kez landing gönderir.
 export function trackLandingOnce() {
-  if (memoryLanded || readStore(LANDING_KEY)) return;
-  memoryLanded = true;
-  writeStore(LANDING_KEY, "1");
-  sendContactEvent("landing");
+  try {
+    if (memoryLanded) return;
+    memoryLanded = true;
+    getSource(); // clears the mark below when a new ad visit starts
+    if (readStore(LANDING_KEY)) return;
+    writeStore(LANDING_KEY, "1");
+    if (!continuesVisit()) sendContactEvent("landing");
+  } catch {
+    // Sayaç hiçbir zaman sayfayı bozmamalı.
+  }
 }

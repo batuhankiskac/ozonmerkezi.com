@@ -33,7 +33,9 @@ const TURKISH_MAP: Record<string, string> = {
 export function isValidSlug(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    value.length <= MAX_SLUG_LENGTH &&
+    value.length <= MAX_SLUG_LENGTH + 20 &&
+    // A stored address may carry collision suffixes on top of a full-length slug.
+    value.replace(/(?:-\d+)+$/, "").length <= MAX_SLUG_LENGTH &&
     SLUG_PATTERN.test(value)
   );
 }
@@ -80,10 +82,14 @@ export function slugsToFreeze(
 ): Map<string, string> {
   const before = assignSlugs(articles);
   const after = assignSlugs(articles.filter((article) => article.id !== removedId));
+  if ([...after].every(([id, slug]) => slug === before.get(id))) return new Map();
+  // Storing some addresses can free others, so every address that differs from
+  // the article's own slug is stored: all slugs are then unique by themselves.
   return new Map(
-    [...after.keys()]
-      .filter((id) => after.get(id) !== before.get(id))
-      .map((id) => [id, before.get(id)!]),
+    articles
+      .filter((article) => article.id !== removedId)
+      .map((article): [string, string] => [article.id, before.get(article.id)!])
+      .filter(([id, slug]) => slug !== baseSlug(articles.find((a) => a.id === id)!)),
   );
 }
 

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
-import { effectiveModifiedAt, effectivePublishedAt } from "@/lib/article-status";
+import {
+  articleDescription,
+  effectiveModifiedAt,
+  effectivePublishedAt,
+} from "@/lib/article-status";
 import {
   articlePath,
   getArticle,
@@ -13,7 +17,6 @@ import { relatedArticles } from "@/lib/related";
 import { SEO_TITLE_OVERRIDES } from "@/data/seo-titles";
 import { serviceLinkFor } from "@/data/service-links";
 import { articleSchema } from "@/lib/schema";
-import { excerpt } from "@/lib/text";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -38,7 +41,7 @@ export async function generateMetadata({
       article.seoTitle?.trim() ||
       SEO_TITLE_OVERRIDES[resolved.slug] ||
       article.title,
-    description: article.metaDescription?.trim() || excerpt(article.summary),
+    description: articleDescription(article),
     path: articlePath(resolved),
     image: article.imageUrl,
     type: "article",
@@ -75,7 +78,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       schema={articleSchema({
         path,
         title: article.title,
-        description: article.metaDescription?.trim() || excerpt(article.summary),
+        description: articleDescription(article),
         imageUrl: article.imageUrl,
         createdAt: article.createdAt,
         updatedAt: article.updatedAt,

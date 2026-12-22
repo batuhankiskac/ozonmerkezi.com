@@ -1,4 +1,8 @@
-import { FieldValue, type DocumentData } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type CollectionReference,
+  type DocumentData,
+} from "firebase-admin/firestore";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { ContentCollectionConfig } from "./content-collections";
@@ -10,6 +14,7 @@ import { deleteImage, uploadImage, type UploadedImage } from "./uploads";
 import {
   assertDocumentId,
   FormError,
+  parseDownloadUrl,
   validateImageFile,
 } from "./validation";
 
@@ -36,6 +41,29 @@ function currentImage(data: DocumentData) {
           : null,
     imagePath: typeof data.imagePath === "string" ? data.imagePath : null,
   };
+}
+
+// A revised article may reuse the cover of the rejected one, so a file goes only
+// when no other document in the collection shows it. If that cannot be checked,
+// the file stays: an unused file is harmless, a missing cover is not.
+async function deleteUnusedImage(
+  collectionRef: CollectionReference,
+  image: ReturnType<typeof currentImage>,
+): Promise<void> {
+  const file = (item: ReturnType<typeof currentImage>) =>
+    item.imagePath || (item.imageUrl && parseDownloadUrl(item.imageUrl)?.path);
+  const target = file(image);
+  if (!target) return;
+  try {
+    const others = await collectionRef
+      .select("imageUrl", "image", "imagePath")
+      .get();
+    if (others.docs.some((doc) => file(currentImage(doc.data())) === target)) return;
+  } catch (error) {
+    console.error("Görselin kullanımı denetlenemedi; dosya silinmedi:", error);
+    return;
+  }
+  await deleteImage(image.imageUrl, image.imagePath);
 }
 
 function errorState(error: unknown): FormState {
@@ -110,7 +138,7 @@ export async function saveContent(
       throw error;
     }
     if (uploaded && replaced) {
-      await deleteImage(replaced.imageUrl, replaced.imagePath);
+      await deleteUnusedImage(collectionRef, replaced);
     }
   } catch (error) {
     return errorState(error);
@@ -154,7 +182,7 @@ export async function deleteContent(
     // Belge silindikten sonra etiket hemen güncellenir; görsel silme hatası
     // belgenin silinmiş olduğu gerçeğini değiştirmez.
     updateTag(config.cacheTag);
-    if (previous) await deleteImage(previous.imageUrl, previous.imagePath);
+    if (previous) await deleteUnusedImage(collectionRef, previous);
     return {};
   } catch (error) {
     return errorState(error);

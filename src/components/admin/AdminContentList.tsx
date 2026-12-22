@@ -69,11 +69,11 @@ export default function AdminContentList({
               </div>
               <div className={styles.actions}>
                 {item.editHref && (
-                  <Link href={item.editHref} className={styles.editButton}>
+                  <Link href={item.editHref} className={styles.editButton} aria-label={`Düzenle: ${item.title}`}>
                     Düzenle
                   </Link>
                 )}
-                <DeleteContentForm id={item.id} deleteAction={deleteAction} />
+                <DeleteContentForm id={item.id} title={item.title} deleteAction={deleteAction} />
               </div>
             </article>
           ))}

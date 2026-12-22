@@ -3,24 +3,27 @@
 import { useActionState } from "react";
 import { unscheduleArticleAction, type FormState } from "@/app/admin/actions";
 import { useApprovalNotice } from "./ApprovalNotice";
+import { safeAction } from "./safe-action";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
 type StateWithSuccess = FormState & { success?: string };
 
 export function UnscheduleForm({ id }: { id: string }) {
-  const notify = useApprovalNotice();
+  const { actionsRef, notify } = useApprovalNotice<HTMLFormElement>();
   const [state, formAction, pending] = useActionState<
     StateWithSuccess,
     FormData
   >(async (previous, formData) => {
-    const result = await unscheduleArticleAction(previous, formData);
-    notify(result.success ?? "");
+    const result: StateWithSuccess = await safeAction(() =>
+      unscheduleArticleAction(previous, formData),
+    );
+    notify(result.success);
     return result;
   }, {});
 
   return (
-    <form action={formAction} className={styles.actions}>
+    <form ref={actionsRef} action={formAction} className={styles.actions}>
       <input type="hidden" name="id" value={id} />
       <SubmitButton
         className={styles.reject}

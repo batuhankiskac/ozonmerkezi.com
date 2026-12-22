@@ -93,6 +93,12 @@
   text-align: left;
 }
 
+@media (forced-colors: active) {
+  .signOutButton {
+    border: 1px solid ButtonText;
+  }
+}
+
 .signOutButton:hover {
   background-color: rgba(0, 0, 0, 0.4);
 }
@@ -127,8 +133,9 @@
 
 .main {
   flex: 1;
+  /* No overflow here: it would stop sticky elements inside from sticking. */
+  min-width: 0;
   padding: 2rem;
-  overflow-y: auto;
 }
 
 @media (max-width: 800px) {

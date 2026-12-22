@@ -34,6 +34,7 @@ export default function LogoutButton() {
     <>
       <button
         type="button"
+        data-leaves-page
         onClick={logout}
         disabled={submitting}
         className={styles.signOutButton}

@@ -60,7 +60,10 @@ export async function approveArticle(
 export async function rejectArticle(id: string, note: string): Promise<void> {
   const db = database();
   const ref = db.collection("articles").doc(id);
-  const trimmed = normalizeNewlines(note ?? "").trim().slice(0, REVIEW_NOTE_MAX);
+  const trimmed = normalizeNewlines(note ?? "").trim();
+  if (trimmed.length > REVIEW_NOTE_MAX) {
+    throw new FormError(`Not en fazla ${REVIEW_NOTE_MAX} karakter olabilir.`);
+  }
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new FormError("Makale bulunamadı");

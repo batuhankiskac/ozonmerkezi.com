@@ -40,6 +40,15 @@
   color: #fff;
 }
 
+/* High contrast themes drop the backgrounds that make these look like buttons. */
+@media (forced-colors: active) {
+  .approve,
+  .reject,
+  .confirmReject {
+    border: 1px solid ButtonText;
+  }
+}
+
 .approve:disabled,
 .reject:disabled,
 .confirmReject:disabled {
@@ -75,6 +84,17 @@
   color: var(--color-primary);
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+/* Focused after an action; the outline would only frame the whole list. */
+.area:focus,
+.area [data-card]:focus {
+  outline: none;
+}
+
+/* Leaves room for the sticky message above. */
+.area [data-card] {
+  scroll-margin-top: 5rem;
 }
 
 .notice {

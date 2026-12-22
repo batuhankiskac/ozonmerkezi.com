@@ -18,6 +18,11 @@
   gap: 1.5rem;
 }
 
+/* Only there to disable all fields at once; takes no part in the layout. */
+.fields {
+  display: contents;
+}
+
 .group {
   display: flex;
   flex-direction: column;

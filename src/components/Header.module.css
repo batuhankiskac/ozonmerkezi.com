@@ -3,7 +3,8 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--header-h);
+  --bar-h: var(--header-h);
+  height: var(--bar-h);
   border-bottom: 1px solid transparent;
   background-color: rgb(var(--color-bg-rgb) / 78%);
   backdrop-filter: saturate(1.4) blur(14px);
@@ -13,7 +14,7 @@
 }
 
 .header[data-scrolled] {
-  height: 64px;
+  --bar-h: max(64px, 4rem);
   border-bottom-color: var(--color-line);
 }
 
@@ -144,6 +145,13 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 
+/* High contrast themes replace other background colours with the page's. */
+@media (forced-colors: active) {
+  .hamburger span {
+    background: ButtonText;
+  }
+}
+
 .hamburger span:first-child {
   transform: translateY(-5px);
 }
@@ -160,8 +168,9 @@
   transform: rotate(-45deg);
 }
 
-/* Mobil menü kırılımı; Header.tsx içindeki DESKTOP_MEDIA_QUERY (1025px) ile eşleşmeli. */
-@media (max-width: 1024px) {
+/* Mobil menü kırılımı (1024px; em, büyük yazı tipinde menüyü daha erken açar);
+   Header.tsx içindeki DESKTOP_MEDIA_QUERY ile eşleşmeli. */
+@media (max-width: 64em) {
   .header {
     backdrop-filter: none;
     background-color: var(--color-bg);
@@ -171,17 +180,18 @@
     display: block;
   }
 
-  /* Tam ekran örtü: üst çubuğun altında, sayfa zemini rengiyle. */
+  /* Tam ekran örtü: üst çubuğun altında, sayfa zemini rengiyle. Çubuğun altından
+     başlar; alçak ekranda kayan satırlar logonun üstüne binmez. */
   .nav {
     position: fixed;
-    inset: 0;
+    inset: var(--bar-h) 0 auto;
     z-index: 110;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    height: 100vh;
-    height: 100dvh;
-    padding: calc(var(--header-h) + 1.5rem) var(--gutter) 2rem;
+    height: calc(100vh - var(--bar-h));
+    height: calc(100dvh - var(--bar-h));
+    padding: 1.5rem var(--gutter) 2rem;
     background-color: var(--color-bg);
     overflow-y: auto;
     opacity: 0;
@@ -285,5 +295,17 @@
 @media (max-width: 480px) {
   .inner {
     gap: 1rem;
+  }
+
+  .doctorName {
+    font-size: min(1.25rem, 6.25vw);
+    white-space: nowrap;
+  }
+}
+
+/* At 300-400% zoom two fixed bars would leave almost no page visible. */
+@media (max-height: 300px) {
+  .header:not(:has(.open)) {
+    position: relative;
   }
 }

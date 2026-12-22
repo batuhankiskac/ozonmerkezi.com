@@ -70,7 +70,9 @@ export default function MotionObserver() {
           reveal(entry.target as HTMLElement);
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+      // No share of the element is required: a section more than ten screens tall
+      // could never show 10% of itself and stayed hidden.
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
 
     const register = (element: HTMLElement) => {

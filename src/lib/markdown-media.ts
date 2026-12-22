@@ -52,8 +52,15 @@ export function allowedImageSrc(src: string | undefined): string | null {
 // such as ?q=_a_ stay intact.
 export function cleanCitation(value: string): string {
   const unlisted = value
-    .replace(/^\s*\d{1,3}[.)]\s+/, "")
+    .replace(/^\s*(?:\d{1,3}[.)]|\[\d{1,3}\])\s+/, "")
     .replace(/^\s*[-*+]\s+/, "")
+    // [PubMed](https://...) links: the address becomes the link. A space keeps
+    // what follows directly out of it.
+    .replace(
+      /\[([^\][]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)(?=(\s|$|[.,;:!?)\]]+(?:\s|$))?)/gi,
+      (_link, label: string, url: string, end?: string) =>
+        `${label && label !== url ? `${label} ` : ""}${url}${end === undefined ? " " : ""}`,
+    )
     // <https://...> autolinks and emphasis that ends with an address (*... https://x*).
     .replace(/<(https?:\/\/[^\s<>]+)>/gi, "$1")
     .replace(

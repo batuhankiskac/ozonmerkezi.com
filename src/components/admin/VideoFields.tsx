@@ -9,14 +9,14 @@ export default function VideoFields() {
           type="text"
           id="title"
           name="title"
-          maxLength={200}
           required
           className={styles.input}
         />
       </AdminFormField>
       <AdminFormField label="YouTube URL'si" htmlFor="url">
         <input
-          type="url"
+          type="text"
+          inputMode="url"
           id="url"
           name="url"
           placeholder="https://www.youtube.com/watch?v=..."
