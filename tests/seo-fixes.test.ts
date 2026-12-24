@@ -185,9 +185,10 @@ describe("yapılandırılmış veri", () => {
 
   it("klinik düğümü @id, çalışma saatleri ve harita içerir", () => {
     expect(clinicSchema["@id"]).toBe("https://ozonmerkezi.com/#clinic");
-    expect(clinicSchema.openingHoursSpecification.dayOfWeek).toHaveLength(6);
-    expect(clinicSchema.openingHoursSpecification.opens).toBe("09:00");
-    expect(clinicSchema.openingHoursSpecification.closes).toBe("18:00");
+    const [weekdays, saturday] = clinicSchema.openingHoursSpecification;
+    expect(weekdays).toMatchObject({ opens: "09:30", closes: "19:00" });
+    expect(weekdays.dayOfWeek).toHaveLength(5);
+    expect(saturday).toMatchObject({ dayOfWeek: ["Saturday"], opens: "10:00", closes: "16:00" });
     expect(clinicSchema.hasMap).toMatch(/^https:\/\/www\.google\.com\/maps/);
   });
 });
